@@ -78,7 +78,7 @@ export class JellyfinClient {
 
     while (true) {
       const res = await this.request<JellyfinItemsResponse>(
-        `/Users/${userId}/Items?Recursive=true&IncludeItemTypes=Movie,Series&CollapseBoxSetItems=false&Fields=UserData&EnableImages=false&StartIndex=${startIndex}&Limit=${limit}`
+        `/Users/${encodeURIComponent(userId)}/Items?Recursive=true&IncludeItemTypes=Movie,Series&CollapseBoxSetItems=false&Fields=UserData&EnableImages=false&StartIndex=${startIndex}&Limit=${limit}`
       )
       const items = res.Items || []
       allItems.push(...items)
@@ -99,13 +99,14 @@ export class JellyfinClient {
     seriesId: string,
     userId?: string
   ): Promise<JellyfinItem[]> {
+    const encodedSeriesId = encodeURIComponent(seriesId)
     const userParam = userId
-      ? `?userId=${userId}&Fields=UserData,RunTimeTicks,MediaSources,MediaStreams,Size`
+      ? `?userId=${encodeURIComponent(userId)}&Fields=UserData,RunTimeTicks,MediaSources,MediaStreams,Size`
       : "?Fields=UserData,RunTimeTicks,MediaSources,MediaStreams,Size"
 
     try {
       const res = await this.request<JellyfinItemsResponse>(
-        `/Shows/${seriesId}/Episodes${userParam}`
+        `/Shows/${encodedSeriesId}/Episodes${userParam}`
       )
       return res.Items || []
     } catch (err: unknown) {
@@ -113,7 +114,7 @@ export class JellyfinClient {
       if (userId && err instanceof Error && err.message.includes("404")) {
         try {
           const fallbackRes = await this.request<JellyfinItemsResponse>(
-            `/Shows/${seriesId}/Episodes?Fields=UserData,RunTimeTicks,MediaSources,MediaStreams,Size`
+            `/Shows/${encodedSeriesId}/Episodes?Fields=UserData,RunTimeTicks,MediaSources,MediaStreams,Size`
           )
           return fallbackRes.Items || []
         } catch {
@@ -125,7 +126,7 @@ export class JellyfinClient {
       if (err instanceof Error && err.message.includes("404")) {
         try {
           const itemsRes = await this.request<JellyfinItemsResponse>(
-            `/Items?ParentId=${seriesId}&Recursive=true&IncludeItemTypes=Episode&Fields=UserData,RunTimeTicks,MediaSources,MediaStreams,Size`
+            `/Items?ParentId=${encodedSeriesId}&Recursive=true&IncludeItemTypes=Episode&Fields=UserData,RunTimeTicks,MediaSources,MediaStreams,Size`
           )
           return itemsRes.Items || []
         } catch {

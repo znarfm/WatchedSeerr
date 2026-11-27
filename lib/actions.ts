@@ -1,7 +1,13 @@
 "use server"
 
 import { revalidatePath } from "next/cache"
-import { toggleWhitelistItem } from "@/lib/whitelist"
+import { isMediaWhitelisted, toggleWhitelistItem } from "@/lib/whitelist"
+import {
+  clearEpisodeCache,
+  EPISODE_CACHE_TTL_MS,
+  episodeCache,
+  MAX_EPISODE_CACHE_SIZE,
+} from "@/lib/episode-cache"
 import {
   toggleWhitelistSchema,
   deleteActionSchema,
@@ -19,21 +25,6 @@ import type {
   UserPlaybackState,
   WatchStatus,
 } from "@/types"
-
-const EPISODE_CACHE_TTL_MS = 60_000
-const MAX_EPISODE_CACHE_SIZE = 200
-const episodeCache = new Map<
-  string,
-  { data: AuditEpisodeItem[]; expiresAt: number }
->()
-
-function clearEpisodeCache() {
-  episodeCache.clear()
-}
-
-export async function invalidateEpisodeCache() {
-  clearEpisodeCache()
-}
 
 function revalidateAuditViews() {
   invalidateAuditCache()
@@ -121,10 +112,16 @@ export async function getSeriesEpisodesAction(
       requesterUsername: parsedRequesterUsername,
     } = parsed.data
 
-    const cacheKey = `${jellyfinItemId}:${parsedUserId || "none"}:${(parsedHouseholdUsers || [])
-      .map((u) => u.userId)
-      .sort()
-      .join(",")}`
+    const normalizedHousehold = [...(parsedHouseholdUsers || [])]
+      .sort((a, b) => a.userId.localeCompare(b.userId))
+      .map((u) => [u.userId, u.username, u.avatarUrl ?? ""])
+    const cacheKey = JSON.stringify([
+      jellyfinItemId,
+      parsedTmdbId,
+      parsedUserId || "none",
+      parsedRequesterUsername || "",
+      normalizedHousehold,
+    ])
 
     const cached = episodeCache.get(cacheKey)
     if (cached && Date.now() < cached.expiresAt) {
@@ -171,8 +168,23 @@ export async function getSeriesEpisodesAction(
       seasonNumber: number
       relativePath: string
     }[] = []
+    const sonarrEpisodeFileByKey = new Map<string, number>()
     if (sonarrSeries) {
-      sonarrFiles = await sonarr.getEpisodeFiles(sonarrSeries.id)
+      const [files, sonarrEpisodes] = await Promise.all([
+        sonarr.getEpisodeFiles(sonarrSeries.id),
+        sonarr.getEpisodes(sonarrSeries.id).catch(() => []),
+      ])
+      sonarrFiles = files
+      if (Array.isArray(sonarrEpisodes)) {
+        for (const ep of sonarrEpisodes) {
+          if (ep.episodeFileId > 0) {
+            sonarrEpisodeFileByKey.set(
+              `${ep.seasonNumber}:${ep.episodeNumber}`,
+              ep.episodeFileId
+            )
+          }
+        }
+      }
     }
 
     const sonarrFilesBySeason = new Map<
@@ -198,13 +210,23 @@ export async function getSeriesEpisodesAction(
         ep.RunTimeTicks
       )
 
-      const seasonFiles = sonarrFilesBySeason.get(seasonNumber)
+      const mappedFileId = sonarrEpisodeFileByKey.get(
+        `${seasonNumber}:${episodeNumber}`
+      )
       let matchedSonarrFile: { id: number } | undefined
-      if (seasonFiles) {
-        const epPattern = new RegExp(`E0*${episodeNumber}\\b`, "i")
-        matchedSonarrFile = seasonFiles.find((f) =>
-          epPattern.test(f.relativePath)
-        )
+      if (mappedFileId !== undefined) {
+        matchedSonarrFile = { id: mappedFileId }
+      } else if (sonarrEpisodeFileByKey.size === 0) {
+        const seasonFiles = sonarrFilesBySeason.get(seasonNumber)
+        if (seasonFiles) {
+          const epPattern = new RegExp(
+            `(?:^|[\\\\/._ -])S0*${seasonNumber}E0*${episodeNumber}(?!\\d)`,
+            "i"
+          )
+          matchedSonarrFile = seasonFiles.find((f) =>
+            epPattern.test(f.relativePath)
+          )
+        }
       }
 
       const requesterState: UserPlaybackState = {
@@ -311,6 +333,14 @@ export async function deleteMediaAction(input: unknown) {
     episodeFileIds,
     removeFromLibrary,
   } = parsed.data
+
+  if (isMediaWhitelisted(id, tmdbId, mediaType)) {
+    return {
+      success: false,
+      error: "Media item is whitelisted and cannot be deleted",
+    }
+  }
+
   let details = ""
 
   if (mediaType === "movie") {
@@ -349,6 +379,14 @@ export async function deleteMediaAction(input: unknown) {
               error: "episodeFileId is required for single_episode target",
             }
           }
+          const seriesFiles = await sonarr.getEpisodeFiles(series.id)
+          const validFileIds = new Set(seriesFiles.map((f) => f.id))
+          if (!validFileIds.has(episodeFileId)) {
+            return {
+              success: false,
+              error: "episodeFileId does not belong to the target series",
+            }
+          }
           await sonarr.deleteEpisodeFile(episodeFileId)
           details = `Deleted episode file ${episodeFileId} from Sonarr series: ${series.title}`
         } else if (target === "watched_episodes") {
@@ -357,6 +395,14 @@ export async function deleteMediaAction(input: unknown) {
             return {
               success: false,
               error: "episodeFileIds array is required for watched_episodes target",
+            }
+          }
+          const seriesFiles = await sonarr.getEpisodeFiles(series.id)
+          const validFileIds = new Set(seriesFiles.map((f) => f.id))
+          if (uniqueFileIds.some((epId) => !validFileIds.has(epId))) {
+            return {
+              success: false,
+              error: "One or more episodeFileIds do not belong to the target series",
             }
           }
           const BATCH_SIZE = 8

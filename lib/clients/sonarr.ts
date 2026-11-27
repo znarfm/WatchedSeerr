@@ -22,6 +22,14 @@ export interface SonarrEpisodeFile {
   dateAdded: string
 }
 
+export interface SonarrEpisode {
+  id: number
+  seriesId: number
+  episodeFileId: number
+  seasonNumber: number
+  episodeNumber: number
+}
+
 export class SonarrClient {
   private baseUrl: string
   private apiKey: string
@@ -108,6 +116,12 @@ export class SonarrClient {
   async getEpisodeFiles(seriesId: number): Promise<SonarrEpisodeFile[]> {
     return this.request<SonarrEpisodeFile[]>(
       `/api/v3/episodefile?seriesId=${seriesId}`
+    )
+  }
+
+  async getEpisodes(seriesId: number): Promise<SonarrEpisode[]> {
+    return this.request<SonarrEpisode[]>(
+      `/api/v3/episode?seriesId=${seriesId}`
     )
   }
 

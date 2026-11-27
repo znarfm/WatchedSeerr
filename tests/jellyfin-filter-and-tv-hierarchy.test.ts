@@ -199,6 +199,24 @@ describe("Jellyfin Filter & TV Hierarchy Seam", () => {
         } as unknown as Response
       }
 
+      if (capturedUrl.includes("/api/v3/episodefile?seriesId=88")) {
+        return {
+          ok: true,
+          status: 200,
+          json: async () => [
+            {
+              id: 5001,
+              seriesId: 88,
+              seasonNumber: 1,
+              relativePath: "Season 01/Breaking Bad - S01E01.mkv",
+              path: "",
+              size: 100,
+              dateAdded: "",
+            },
+          ],
+        } as unknown as Response
+      }
+
       if (
         capturedUrl.includes("/api/v3/episodefile/5001") &&
         capturedMethod === "DELETE"

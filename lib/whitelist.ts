@@ -1,6 +1,6 @@
 import { db } from "@/db"
 import { whitelist, type WhitelistItem } from "@/db/schema"
-import { eq } from "drizzle-orm"
+import { and, eq, or } from "drizzle-orm"
 
 export function getWhitelistedItems(): WhitelistItem[] {
   try {
@@ -16,6 +16,29 @@ export function isItemWhitelisted(id: string): boolean {
     return !!row
   } catch {
     return false
+  }
+}
+
+export function isMediaWhitelisted(
+  id: string,
+  tmdbId: number,
+  mediaType: "movie" | "tv"
+): boolean {
+  try {
+    const row = db
+      .select()
+      .from(whitelist)
+      .where(
+        or(
+          eq(whitelist.id, id),
+          and(eq(whitelist.tmdbId, tmdbId), eq(whitelist.mediaType, mediaType))
+        )
+      )
+      .get()
+    return !!row
+  } catch {
+    // Fail closed on DB error before destructive mutations
+    return true
   }
 }
 

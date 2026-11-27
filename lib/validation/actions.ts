@@ -1,5 +1,9 @@
 import { z } from "zod"
 
+const jellyfinIdSchema = z
+  .string()
+  .regex(/^[A-Za-z0-9_-]+$/, "Invalid Jellyfin ID")
+
 export const toggleWhitelistSchema = z.object({
   id: z.string().min(1),
   tmdbId: z.number().int().positive(),
@@ -15,8 +19,8 @@ export const deleteActionSchema = z
     tvdbId: z.number().int().positive().optional(),
     mediaType: z.enum(["movie", "tv"]).default("movie"),
     target: z.enum(["all", "watched_episodes", "single_episode"]).default("all"),
-    episodeFileId: z.number().optional(),
-    episodeFileIds: z.array(z.number()).optional(),
+    episodeFileId: z.number().int().positive().optional(),
+    episodeFileIds: z.array(z.number().int().positive()).max(500).optional(),
     removeFromLibrary: z.boolean().default(false),
   })
   .superRefine((data, ctx) => {
@@ -55,17 +59,18 @@ export const deleteActionSchema = z
   })
 
 export const getSeriesEpisodesSchema = z.object({
-  jellyfinItemId: z.string().min(1),
+  jellyfinItemId: jellyfinIdSchema,
   seriesTmdbId: z.number().int().positive(),
-  userId: z.string().optional(),
+  userId: jellyfinIdSchema.optional(),
   householdUsers: z
     .array(
       z.object({
-        userId: z.string(),
+        userId: jellyfinIdSchema,
         username: z.string(),
         avatarUrl: z.string().optional(),
       })
     )
+    .max(20)
     .optional(),
   requesterUsername: z.string().optional(),
 })

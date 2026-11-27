@@ -70,9 +70,21 @@ export function buildMediaExternalLinks(params: {
       ? `https://letterboxd.com/tmdb/${tmdbId}/`
       : undefined
 
-  let arr: string | undefined
+  let safeServiceUrl: string | undefined
   if (serviceUrl) {
-    arr = serviceUrl
+    try {
+      const parsed = new URL(serviceUrl)
+      if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        safeServiceUrl = parsed.toString()
+      }
+    } catch {
+      // Ignore malformed or unsafe serviceUrl
+    }
+  }
+
+  let arr: string | undefined
+  if (safeServiceUrl) {
+    arr = safeServiceUrl
   } else if (mediaType === "movie" && radarrBase && (externalServiceSlug || tmdbId > 0)) {
     arr = `${radarrBase}/movie/${externalServiceSlug || tmdbId}`
   } else if (mediaType === "tv" && sonarrBase) {

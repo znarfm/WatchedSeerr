@@ -4,8 +4,8 @@ import { auditMedia, invalidateAuditCache } from "../lib/audit"
 import {
   getSeriesEpisodesAction,
   refreshAuditAction,
-  invalidateEpisodeCache,
 } from "../lib/actions"
+import { clearEpisodeCache as invalidateEpisodeCache } from "../lib/episode-cache"
 import { SeerrClient } from "../lib/clients/seerr"
 import { JellyfinClient } from "../lib/clients/jellyfin"
 import type {

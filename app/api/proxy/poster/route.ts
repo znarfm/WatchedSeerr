@@ -1,3 +1,9 @@
+import {
+  isSafeImageContentType,
+  isSafeJellyfinId,
+  isSafeTmdbPosterPath,
+} from "@/lib/proxy-utils"
+
 interface CacheEntry {
   status: 200 | 404
   body?: ArrayBuffer
@@ -37,6 +43,14 @@ export async function GET(request: Request) {
     )
   }
 
+  if (jellyfinItemId && !isSafeJellyfinId(jellyfinItemId)) {
+    return Response.json({ error: "Invalid jellyfinItemId" }, { status: 400 })
+  }
+
+  if (posterPath && !isSafeTmdbPosterPath(posterPath)) {
+    return Response.json({ error: "Invalid posterPath" }, { status: 400 })
+  }
+
   if (globalThis.fetch !== lastFetchRef) {
     cache.clear()
     lastFetchRef = globalThis.fetch
@@ -52,6 +66,7 @@ export async function GET(request: Request) {
           headers: {
             "Content-Type": cached.contentType || "image/jpeg",
             "Cache-Control": cached.cacheControl,
+            "X-Content-Type-Options": "nosniff",
           },
         })
       }
@@ -76,7 +91,7 @@ export async function GET(request: Request) {
     const jfKey = process.env.JELLYFIN_API_KEY || ""
     try {
       const upstream = await fetch(
-        `${jfUrl}/Items/${jellyfinItemId}/Images/Primary?maxWidth=${w}&quality=80${tag ? `&tag=${encodeURIComponent(tag)}` : ""}`,
+        `${jfUrl}/Items/${encodeURIComponent(jellyfinItemId)}/Images/Primary?maxWidth=${w}&quality=80${tag ? `&tag=${encodeURIComponent(tag)}` : ""}`,
         {
           headers: jfKey
             ? { Authorization: `MediaBrowser Token="${jfKey}"` }
@@ -84,21 +99,23 @@ export async function GET(request: Request) {
           next: { revalidate: 86400 },
         }
       )
-      if (upstream.ok) {
-        const contentType = upstream.headers.get("content-type") || "image/jpeg"
+      const contentType = upstream.headers.get("content-type")
+      if (upstream.ok && isSafeImageContentType(contentType)) {
+        const resolvedType = contentType || "image/jpeg"
         const body = await upstream.arrayBuffer()
         setCache(cacheKey, {
           status: 200,
           body,
-          contentType,
+          contentType: resolvedType,
           cacheControl: cacheHeader,
           expiresAt: Date.now() + 24 * 60 * 60 * 1000,
         })
         return new Response(body, {
           status: 200,
           headers: {
-            "Content-Type": contentType,
+            "Content-Type": resolvedType,
             "Cache-Control": cacheHeader,
+            "X-Content-Type-Options": "nosniff",
           },
         })
       }
@@ -114,21 +131,23 @@ export async function GET(request: Request) {
       const upstream = await fetch(`https://image.tmdb.org/t/p/w300${path}`, {
         next: { revalidate: 86400 },
       })
-      if (upstream.ok) {
-        const contentType = upstream.headers.get("content-type") || "image/jpeg"
+      const contentType = upstream.headers.get("content-type")
+      if (upstream.ok && isSafeImageContentType(contentType)) {
+        const resolvedType = contentType || "image/jpeg"
         const body = await upstream.arrayBuffer()
         setCache(cacheKey, {
           status: 200,
           body,
-          contentType,
+          contentType: resolvedType,
           cacheControl: cacheHeader,
           expiresAt: Date.now() + 24 * 60 * 60 * 1000,
         })
         return new Response(body, {
           status: 200,
           headers: {
-            "Content-Type": contentType,
+            "Content-Type": resolvedType,
             "Cache-Control": cacheHeader,
+            "X-Content-Type-Options": "nosniff",
           },
         })
       }

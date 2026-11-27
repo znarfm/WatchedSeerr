@@ -1,3 +1,4 @@
+import crypto from "node:crypto"
 import { NextResponse } from "next/server"
 import { auditMedia } from "@/lib/audit"
 
@@ -5,9 +6,25 @@ export const dynamic = "force-dynamic"
 
 export async function POST(request: Request) {
   const authHeader = request.headers.get("authorization")
-  const expectedSecret = process.env.CRON_SECRET
+  const expectedSecret = process.env.CRON_SECRET?.trim()
 
-  if (expectedSecret && authHeader !== `Bearer ${expectedSecret}`) {
+  if (!expectedSecret) {
+    return NextResponse.json(
+      { error: "CRON_SECRET is not configured" },
+      { status: 500 }
+    )
+  }
+
+  const expectedHeader = `Bearer ${expectedSecret}`
+  const isAuthorized =
+    authHeader !== null &&
+    authHeader.length === expectedHeader.length &&
+    crypto.timingSafeEqual(
+      Buffer.from(authHeader),
+      Buffer.from(expectedHeader)
+    )
+
+  if (!isAuthorized) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })
   }
 
