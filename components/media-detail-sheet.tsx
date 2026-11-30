@@ -1,4 +1,4 @@
-/* eslint-disable @next/next/no-img-element */
+/* oxlint-disable nextjs/no-img-element */
 "use client"
 
 import * as React from "react"
@@ -70,7 +70,7 @@ export function resolveExternalLinks(item: AuditMediaItem): MediaExternalLinks {
 
   return {
     ...fallback,
-    ...(item.externalLinks || {}),
+    ...item.externalLinks,
   }
 }
 

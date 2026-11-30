@@ -1,9 +1,8 @@
 import { JellyfinClient } from "./clients/jellyfin"
 import { SeerrClient } from "./clients/seerr"
 import { isItemWhitelisted } from "./whitelist"
-import { calculateDaysAgo, buildEpisodeSubRows } from "./utils"
+import { calculateDaysAgo } from "./utils"
 import type {
-  AuditEpisodeItem,
   AuditMediaItem,
   AuditReport,
   ConflictStatus,
