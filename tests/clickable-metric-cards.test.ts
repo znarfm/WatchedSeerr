@@ -205,7 +205,10 @@ describe("Clickable Metric Cards & Table UX Seam", () => {
     assert.equal(isEmptySeries({ mediaType: "tv", sizeBytes: null }), true)
     assert.equal(isEmptySeries({ mediaType: "tv", sizeBytes: 100 }), false)
     assert.equal(isEmptySeries({ mediaType: "movie", sizeBytes: 0 }), false)
-    assert.equal(isEmptySeries({ mediaType: "movie", sizeBytes: undefined }), false)
+    assert.equal(
+      isEmptySeries({ mediaType: "movie", sizeBytes: undefined }),
+      false
+    )
   })
 
   it("resolveStatusCardClick handles status selection and toggling back to all", () => {
@@ -385,7 +388,7 @@ describe("Clickable Metric Cards & Table UX Seam", () => {
     assert.ok(html.includes("Total Audited"))
     assert.ok(html.includes("Safe to Purge"))
     assert.ok(html.includes("New / Unwatched"))
-    assert.ok(html.includes("text-sky-500"))
+    assert.ok(html.includes("text-status-info"))
     assert.ok(html.includes("Active Conflicts"))
     assert.ok(html.includes("Ghost Requests"))
     assert.ok(html.includes("Empty Series"))
@@ -416,14 +419,14 @@ describe("Clickable Metric Cards & Table UX Seam", () => {
       "Columns contain hidden sm:table-cell"
     )
 
-    // Sky-blue "New" status badge for item-4
+    // Status info "New" badge for item-4
     assert.ok(
-      html.includes("bg-sky-500/15"),
-      "Status cell contains sky-blue New badge"
+      html.includes("bg-status-info/10"),
+      "Status cell contains info New badge"
     )
     assert.ok(
-      html.includes("text-sky-400"),
-      "Status cell contains text-sky-400"
+      html.includes("text-status-info"),
+      "Status cell contains text-status-info"
     )
 
     // Disk size formatted in GB and MB

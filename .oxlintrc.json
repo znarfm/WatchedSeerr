@@ -1241,7 +1241,8 @@
     {
       "files": ["components/ui/**"],
       "rules": {
-        "shadcn/no-restyle": "off"
+        "shadcn/no-restyle": "off",
+        "shadcn/no-arbitrary-values": "off"
       }
     }
   ]

@@ -20,7 +20,6 @@ import {
 } from "@tanstack/react-table"
 import type { AuditMediaItem } from "@/types"
 import { formatMediaSize, isEmptySeries } from "@/lib/utils"
-import { cn } from "cn"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -65,14 +64,13 @@ export interface TableMeta {
   disableDelete?: boolean
 }
 
-function codecClass(q?: string) {
-  if (/hevc|h\.?265/i.test(q ?? ""))
-    return "border border-emerald-500/30 bg-emerald-500/15 text-emerald-400"
-  if (/av1/i.test(q ?? ""))
-    return "border border-violet-500/30 bg-violet-500/15 text-violet-400"
-  if (/h\.?264|avc/i.test(q ?? ""))
-    return "border border-amber-500/30 bg-amber-500/15 text-amber-400"
-  return ""
+function codecVariant(
+  q?: string
+): "success" | "special" | "warning" | "secondary" {
+  if (/hevc|h\.?265/i.test(q ?? "")) return "success"
+  if (/av1/i.test(q ?? "")) return "special"
+  if (/h\.?264|avc/i.test(q ?? "")) return "warning"
+  return "secondary"
 }
 
 export function sortInactiveDays(
@@ -120,9 +118,7 @@ function SortHeader<TValue>({
   const isSorted = column.getIsSorted()
   return (
     <Button
-      variant="ghost"
-      size="xs"
-      className="p-0 text-[11px] font-semibold tracking-wider uppercase hover:bg-transparent"
+      variant="sort"
       onClick={() => column.toggleSorting(isSorted === "asc")}
     >
       {title}
@@ -205,8 +201,7 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
           {isTvSeries ? (
             <Button
               variant="ghost"
-              size="icon"
-              className="size-5 shrink-0 p-0 text-muted-foreground hover:text-foreground"
+              size="icon-2xs"
               disabled={isLoading}
               onClick={(e) => {
                 e.stopPropagation()
@@ -265,12 +260,12 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
             <span className="truncate font-medium text-foreground">
               {item.title}
             </span>
-            <div className="flex items-center gap-1.5 text-[11px] text-muted-foreground">
+            <div className="flex items-center gap-1.5 text-2xs text-muted-foreground">
               {item.year && <span>{item.year}</span>}
               <span>•</span>
               <span className="uppercase">{item.mediaType}</span>
               {item.isWhitelisted && (
-                <span className="font-semibold text-amber-500">
+                <span className="font-semibold text-status-warning">
                   • Whitelisted
                 </span>
               )}
@@ -310,11 +305,9 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
 
       return (
         <div className="flex items-center gap-2">
-          <Avatar className="size-5 shrink-0">
+          <Avatar size="xs">
             {avatarSrc && <AvatarImage src={avatarSrc} alt={username} />}
-            <AvatarFallback className="font-mono text-[10px] uppercase">
-              {username.slice(0, 2)}
-            </AvatarFallback>
+            <AvatarFallback mono>{username.slice(0, 2)}</AvatarFallback>
           </Avatar>
           <span className="truncate">{username}</span>
         </div>
@@ -339,7 +332,7 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
       const state = row.original.requesterState
       return (
         <div className="space-y-1">
-          <div className="flex justify-between text-[11px]">
+          <div className="flex justify-between text-2xs">
             <span className="text-muted-foreground capitalize">
               {state.status.replace("_", " ")}
             </span>
@@ -370,11 +363,11 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
             <Tooltip key={user.userId}>
               <TooltipTrigger
                 render={
-                  <Avatar className="size-5 shrink-0 border border-background">
+                  <Avatar size="xs" ringed>
                     {user.avatarUrl && (
                       <AvatarImage src={user.avatarUrl} alt={user.username} />
                     )}
-                    <AvatarFallback className="font-mono text-[9px] uppercase">
+                    <AvatarFallback mono>
                       {user.username.slice(0, 2)}
                     </AvatarFallback>
                   </Avatar>
@@ -410,12 +403,12 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
           </span>
           {item.quality && (
             <Badge
-              variant="secondary"
+              variant={codecVariant(item.qualityFull)}
+              size="xs"
               title={item.qualityFull}
-              className={cn(
-                "max-w-25 truncate px-1 py-0 font-mono text-[10px] sm:max-w-30",
-                codecClass(item.qualityFull)
-              )}
+              mono
+              truncate
+              className="max-w-25 sm:max-w-30"
             >
               {item.quality}
             </Badge>
@@ -468,10 +461,7 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
     cell: ({ row }) => {
       if (isEmptySeries(row.original)) {
         return (
-          <Badge
-            variant="outline"
-            className="gap-1 border-purple-500/30 bg-purple-500/10 text-purple-400"
-          >
+          <Badge variant="special">
             <IconDeviceTv className="size-3" /> Empty
           </Badge>
         )
@@ -479,36 +469,27 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
       const status = row.original.conflictStatus
       if (status === "safe") {
         return (
-          <Badge
-            variant="outline"
-            className="gap-1 border-emerald-500/30 text-emerald-500"
-          >
+          <Badge variant="success">
             <IconCheck className="size-3" /> Safe
           </Badge>
         )
       }
       if (status === "new") {
         return (
-          <Badge className="border border-sky-500/30 bg-sky-500/15 text-sky-400 hover:bg-sky-500/20">
-            <IconSparkles className="mr-1 size-3" /> New
+          <Badge variant="info">
+            <IconSparkles className="size-3" /> New
           </Badge>
         )
       }
       if (status === "conflict") {
         return (
-          <Badge
-            variant="outline"
-            className="gap-1 border-amber-500/30 text-amber-500"
-          >
+          <Badge variant="warning">
             <IconAlertTriangle className="size-3" /> Conflict
           </Badge>
         )
       }
       return (
-        <Badge
-          variant="outline"
-          className="gap-1 border-rose-500/30 text-rose-500"
-        >
+        <Badge variant="danger">
           <IconGhost className="size-3" /> Ghost
         </Badge>
       )
@@ -559,7 +540,7 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
                 }
               >
                 {item.isWhitelisted ? (
-                  <IconBookmarkFilled className="size-4 text-amber-500" />
+                  <IconBookmarkFilled className="size-4 text-status-warning" />
                 ) : (
                   <IconBookmark className="size-4" />
                 )}
@@ -575,9 +556,8 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
               <TooltipTrigger
                 render={
                   <Button
-                    size="icon"
-                    variant="ghost"
-                    className="size-7 text-rose-500 hover:bg-rose-500/10 hover:text-rose-600"
+                    size="icon-sm"
+                    variant="ghost-danger"
                     disabled={meta?.isPending || isEmptySeries(item)}
                     onClick={() => {
                       if (isSubRow) {

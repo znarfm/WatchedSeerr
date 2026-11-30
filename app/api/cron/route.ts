@@ -19,10 +19,7 @@ export async function POST(request: Request) {
   const isAuthorized =
     authHeader !== null &&
     authHeader.length === expectedHeader.length &&
-    crypto.timingSafeEqual(
-      Buffer.from(authHeader),
-      Buffer.from(expectedHeader)
-    )
+    crypto.timingSafeEqual(Buffer.from(authHeader), Buffer.from(expectedHeader))
 
   if (!isAuthorized) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 })

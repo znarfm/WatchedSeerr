@@ -18,7 +18,9 @@ export const deleteActionSchema = z
     tmdbId: z.number().int().positive(),
     tvdbId: z.number().int().positive().optional(),
     mediaType: z.enum(["movie", "tv"]).default("movie"),
-    target: z.enum(["all", "watched_episodes", "single_episode"]).default("all"),
+    target: z
+      .enum(["all", "watched_episodes", "single_episode"])
+      .default("all"),
     episodeFileId: z.number().int().positive().optional(),
     episodeFileIds: z.array(z.number().int().positive()).max(500).optional(),
     removeFromLibrary: z.boolean().default(false),

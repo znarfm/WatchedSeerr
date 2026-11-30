@@ -21,7 +21,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Badge } from "@/components/ui/badge"
-import { Card } from "@/components/ui/card"
+import { Card, CardContent } from "@/components/ui/card"
 import { Progress } from "@/components/ui/progress"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { toast } from "@/components/ui/toast"
@@ -172,17 +172,17 @@ export function MediaDetailSheetBody({
 
   const statusBannerClass =
     selectedItem.conflictStatus === "safe"
-      ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+      ? "bg-status-success/10 border-status-success/30 text-status-success"
       : selectedItem.conflictStatus === "new"
-        ? "bg-sky-500/10 border-sky-500/30 text-sky-400"
+        ? "bg-status-info/10 border-status-info/30 text-status-info"
         : selectedItem.conflictStatus === "conflict"
-          ? "bg-amber-500/10 border-amber-500/30 text-amber-400"
-          : "bg-rose-500/10 border-rose-500/30 text-rose-400"
+          ? "bg-status-warning/10 border-status-warning/30 text-status-warning"
+          : "bg-status-danger/10 border-status-danger/30 text-status-danger"
 
   return (
     <>
       {/* Pinned Header */}
-      <SheetHeader className="shrink-0 space-y-3 border-b border-border bg-popover p-5 pr-10 text-left">
+      <SheetHeader variant="pinned">
         <div className="flex gap-4">
           <div className="flex h-28 w-20 shrink-0 items-center justify-center overflow-hidden border border-border bg-muted">
             {posterSrc ? (
@@ -192,37 +192,30 @@ export function MediaDetailSheetBody({
                 className="h-full w-full object-cover"
               />
             ) : (
-              <span className="font-mono text-[10px] text-muted-foreground uppercase">
+              <span className="font-mono text-3xs text-muted-foreground uppercase">
                 {selectedItem.mediaType}
               </span>
             )}
           </div>
 
           <div className="min-w-0 flex-1">
-            <SheetTitle className="line-clamp-2 text-base leading-snug font-semibold">
-              {selectedItem.title}
-            </SheetTitle>
-            <SheetDescription className="mt-1 text-xs text-muted-foreground">
-              {selectedItem.year && <span>{selectedItem.year} • </span>}
-              <span className="uppercase">{selectedItem.mediaType}</span>
-              {formattedSize && <span> • {formattedSize}</span>}
-            </SheetDescription>
+            <SheetTitle size="lg">{selectedItem.title}</SheetTitle>
+            <div className="mt-1">
+              <SheetDescription>
+                {selectedItem.year && <span>{selectedItem.year} • </span>}
+                <span className="uppercase">{selectedItem.mediaType}</span>
+                {formattedSize && <span> • {formattedSize}</span>}
+              </SheetDescription>
+            </div>
 
             <div className="mt-2 flex flex-wrap gap-1">
               {(selectedItem.qualityFull || selectedItem.quality) && (
-                <Badge
-                  variant="secondary"
-                  className="px-1.5 py-0 font-mono text-[10px]"
-                >
+                <Badge variant="secondary" size="xs" mono>
                   {selectedItem.qualityFull || selectedItem.quality}
                 </Badge>
               )}
               {selectedItem.genres?.map((g) => (
-                <Badge
-                  key={g}
-                  variant="outline"
-                  className="px-1.5 py-0 text-[10px]"
-                >
+                <Badge key={g} variant="outline" size="xs">
                   {g}
                 </Badge>
               ))}
@@ -237,7 +230,7 @@ export function MediaDetailSheetBody({
               href={links.jellyfin}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted"
             >
               <img src="/jellyfin.svg" alt="" className="size-3.5 shrink-0" />
               <span>Jellyfin</span>
@@ -249,7 +242,7 @@ export function MediaDetailSheetBody({
               href={links.seerr}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted"
             >
               <img src="/seerr.svg" alt="" className="size-3.5 shrink-0" />
               <span>Seerr</span>
@@ -261,7 +254,7 @@ export function MediaDetailSheetBody({
               href={links.arr}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted"
             >
               <img src="/radarr.svg" alt="" className="size-3.5 shrink-0" />
               <span>Radarr</span>
@@ -273,7 +266,7 @@ export function MediaDetailSheetBody({
               href={links.arr}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted"
             >
               <img src="/sonarr.svg" alt="" className="size-3.5 shrink-0" />
               <span>Sonarr</span>
@@ -285,7 +278,7 @@ export function MediaDetailSheetBody({
               href={links.imdb}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted"
             >
               <img src="/imdb.svg" alt="" className="size-3.5 shrink-0" />
               <span>IMDb</span>
@@ -297,7 +290,7 @@ export function MediaDetailSheetBody({
               href={links.letterboxd}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-[11px] font-medium text-foreground transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted"
             >
               <img src="/letterboxd.svg" alt="" className="size-3.5 shrink-0" />
               <span>Letterboxd</span>
@@ -312,7 +305,7 @@ export function MediaDetailSheetBody({
         {/* 3-Column Metadata Strip */}
         <div className="grid grid-cols-3 gap-2">
           <div className="border border-border bg-muted/20 p-2.5 text-center">
-            <div className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+            <div className="text-3xs font-semibold tracking-wider text-muted-foreground uppercase">
               Requested
             </div>
             <div className="mt-1 truncate font-mono text-xs font-medium">
@@ -320,7 +313,7 @@ export function MediaDetailSheetBody({
             </div>
           </div>
           <div className="border border-border bg-muted/20 p-2.5 text-center">
-            <div className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+            <div className="text-3xs font-semibold tracking-wider text-muted-foreground uppercase">
               Inactive
             </div>
             <div className="mt-1 truncate font-mono text-xs font-medium">
@@ -328,14 +321,14 @@ export function MediaDetailSheetBody({
             </div>
           </div>
           <div className="border border-border bg-muted/20 p-2.5 text-center">
-            <div className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
+            <div className="text-3xs font-semibold tracking-wider text-muted-foreground uppercase">
               Protection
             </div>
             <div
               className={cn(
                 "mt-1 truncate text-xs font-semibold",
                 selectedItem.isWhitelisted
-                  ? "text-emerald-400"
+                  ? "text-status-success"
                   : "text-muted-foreground"
               )}
             >
@@ -355,7 +348,7 @@ export function MediaDetailSheetBody({
         {/* Synopsis Overview */}
         {selectedItem.overview && (
           <div className="space-y-1">
-            <h4 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+            <h4 className="text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
               Overview
             </h4>
             <p className="border border-border bg-muted/20 p-2.5 text-xs leading-relaxed text-foreground/90">
@@ -371,41 +364,41 @@ export function MediaDetailSheetBody({
           </h4>
           <div className="space-y-3">
             {selectedItem.requester.username ? (
-              <Card className="space-y-2 border border-primary/40 bg-muted/40 p-3">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="flex items-center gap-2 font-medium">
-                    <Avatar className="size-5 shrink-0">
-                      {selectedItem.requester.requesterAvatarUrl && (
-                        <AvatarImage
-                          src={selectedItem.requester.requesterAvatarUrl}
-                          alt={selectedItem.requester.username}
-                        />
-                      )}
-                      <AvatarFallback className="font-mono text-[10px] uppercase">
-                        {selectedItem.requester.username.slice(0, 2)}
-                      </AvatarFallback>
-                    </Avatar>
-                    {selectedItem.requester.username} (Requester)
-                  </span>
-                  <span className="font-mono text-xs">
-                    {selectedItem.requesterState.progressPercent}%
-                  </span>
-                </div>
-                <Progress
-                  value={selectedItem.requesterState.progressPercent}
-                  className="h-1.5"
-                />
-                <div className="flex justify-between text-[11px] text-muted-foreground">
-                  <span>Status: {selectedItem.requesterState.status}</span>
-                  <span>
-                    Last played:{" "}
-                    {requesterLastPlayedDate
-                      ? new Date(
-                          requesterLastPlayedDate
-                        ).toLocaleDateString()
-                      : "Never"}
-                  </span>
-                </div>
+              <Card variant="muted-highlighted" size="sm">
+                <CardContent variant="compact">
+                  <div className="flex items-center justify-between text-xs">
+                    <span className="flex items-center gap-2 font-medium">
+                      <Avatar size="xs">
+                        {selectedItem.requester.requesterAvatarUrl && (
+                          <AvatarImage
+                            src={selectedItem.requester.requesterAvatarUrl}
+                            alt={selectedItem.requester.username}
+                          />
+                        )}
+                        <AvatarFallback mono>
+                          {selectedItem.requester.username.slice(0, 2)}
+                        </AvatarFallback>
+                      </Avatar>
+                      {selectedItem.requester.username} (Requester)
+                    </span>
+                    <span className="font-mono text-xs">
+                      {selectedItem.requesterState.progressPercent}%
+                    </span>
+                  </div>
+                  <Progress
+                    value={selectedItem.requesterState.progressPercent}
+                    className="h-1.5"
+                  />
+                  <div className="flex justify-between text-2xs text-muted-foreground">
+                    <span>Status: {selectedItem.requesterState.status}</span>
+                    <span>
+                      Last played:{" "}
+                      {requesterLastPlayedDate
+                        ? new Date(requesterLastPlayedDate).toLocaleDateString()
+                        : "Never"}
+                    </span>
+                  </div>
+                </CardContent>
               </Card>
             ) : null}
 
@@ -414,39 +407,38 @@ export function MediaDetailSheetBody({
                 user.lastPlayedDate ||
                 getLatestLastPlayedFromSubRows(user.userId, false)
               return (
-                <Card
-                  key={user.userId}
-                  className="space-y-2 border border-border bg-muted/20 p-3"
-                >
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="flex items-center gap-2 font-medium">
-                      <Avatar className="size-5 shrink-0">
-                        {user.avatarUrl && (
-                          <AvatarImage
-                            src={user.avatarUrl}
-                            alt={user.username}
-                          />
-                        )}
-                        <AvatarFallback className="font-mono text-[10px] uppercase">
-                          {user.username.slice(0, 2)}
-                        </AvatarFallback>
-                      </Avatar>
-                      {user.username}
-                    </span>
-                    <span className="font-mono text-xs">
-                      {user.progressPercent}%
-                    </span>
-                  </div>
-                  <Progress value={user.progressPercent} className="h-1.5" />
-                  <div className="flex justify-between text-[11px] text-muted-foreground">
-                    <span>Status: {user.status}</span>
-                    <span>
-                      Last played:{" "}
-                      {userLastPlayed
-                        ? new Date(userLastPlayed).toLocaleDateString()
-                        : "Never"}
-                    </span>
-                  </div>
+                <Card key={user.userId} variant="muted" size="sm">
+                  <CardContent variant="compact">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="flex items-center gap-2 font-medium">
+                        <Avatar size="xs">
+                          {user.avatarUrl && (
+                            <AvatarImage
+                              src={user.avatarUrl}
+                              alt={user.username}
+                            />
+                          )}
+                          <AvatarFallback mono>
+                            {user.username.slice(0, 2)}
+                          </AvatarFallback>
+                        </Avatar>
+                        {user.username}
+                      </span>
+                      <span className="font-mono text-xs">
+                        {user.progressPercent}%
+                      </span>
+                    </div>
+                    <Progress value={user.progressPercent} className="h-1.5" />
+                    <div className="flex justify-between text-2xs text-muted-foreground">
+                      <span>Status: {user.status}</span>
+                      <span>
+                        Last played:{" "}
+                        {userLastPlayed
+                          ? new Date(userLastPlayed).toLocaleDateString()
+                          : "Never"}
+                      </span>
+                    </div>
+                  </CardContent>
                 </Card>
               )
             })}
@@ -455,7 +447,7 @@ export function MediaDetailSheetBody({
       </div>
 
       {/* Pinned Footer */}
-      <SheetFooter className="mt-0 shrink-0 flex-row items-center justify-between gap-2 border-t border-border bg-popover p-4">
+      <SheetFooter variant="pinned">
         <Button
           variant="outline"
           size="sm"
@@ -502,16 +494,20 @@ export function MediaDetailSheet({
   const candidate =
     deleteCandidate !== undefined ? deleteCandidate : internalCandidate
 
+  const fetchedEpisodesForIdRef = React.useRef<string | null>(null)
+
   React.useEffect(() => {
     if (
       !selectedItem ||
       selectedItem.mediaType !== "tv" ||
       !selectedItem.jellyfinItemId ||
-      (selectedItem.subRows && selectedItem.subRows.length > 0)
+      (selectedItem.subRows && selectedItem.subRows.length > 0) ||
+      fetchedEpisodesForIdRef.current === selectedItem.id
     ) {
       return
     }
 
+    fetchedEpisodesForIdRef.current = selectedItem.id
     const controller = new AbortController()
 
     getSeriesEpisodesAction(
@@ -551,8 +547,11 @@ export function MediaDetailSheet({
 
     return () => {
       controller.abort()
+      if (fetchedEpisodesForIdRef.current === selectedItem.id) {
+        fetchedEpisodesForIdRef.current = null
+      }
     }
-  }, [selectedItem?.id])
+  }, [selectedItem, onItemUpdated])
 
   const setCandidate = (c: DeleteTarget | null) => {
     if (c) {
@@ -687,10 +686,7 @@ export function MediaDetailSheet({
     <>
       <Sheet open={!!selectedItem} onOpenChange={(open) => !open && onClose()}>
         {selectedItem && (
-          <SheetContent
-            side="right"
-            className="flex w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-md"
-          >
+          <SheetContent side="right" layout="flush">
             <MediaDetailSheetBody
               selectedItem={selectedItem}
               onToggleWhitelist={handleToggleWhitelist}
@@ -738,24 +734,26 @@ export function MediaDetailSheet({
                 <span>Also remove from Radarr/Sonarr library completely</span>
               </label>
             )}
-            <DialogFooter className="mt-4 gap-2">
-              <Button
-                variant="outline"
-                size="sm"
-                disabled={isPending}
-                onClick={() => setCandidate(null)}
-              >
-                Cancel
-              </Button>
-              <Button
-                variant="destructive"
-                size="sm"
-                disabled={isPending}
-                onClick={confirmDelete}
-              >
-                Confirm Purge
-              </Button>
-            </DialogFooter>
+            <div className="mt-4">
+              <DialogFooter>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={isPending}
+                  onClick={() => setCandidate(null)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="destructive"
+                  size="sm"
+                  disabled={isPending}
+                  onClick={confirmDelete}
+                >
+                  Confirm Purge
+                </Button>
+              </DialogFooter>
+            </div>
           </DialogContent>
         </Dialog>
       )}
