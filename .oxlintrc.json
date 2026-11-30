@@ -15,7 +15,12 @@
     ".agents/**",
     ".claude/**"
   ],
+  "jsPlugins": ["@shadcn/lint"],
   "rules": {
+    "shadcn/no-unknown-classes": "error",
+    "shadcn/no-restyle": ["warn", { "allow": ["layout"] }],
+    "shadcn/no-arbitrary-values": "warn",
+    "shadcn/no-raw-colors": "warn",
     "no-array-constructor": "error",
     "no-unused-expressions": "warn",
     "no-unused-vars": "warn",
@@ -1231,6 +1236,12 @@
         "prefer-const": "error",
         "prefer-rest-params": "error",
         "prefer-spread": "error"
+      }
+    },
+    {
+      "files": ["components/ui/**"],
+      "rules": {
+        "shadcn/no-restyle": "off"
       }
     }
   ]
