@@ -2,7 +2,7 @@
 "use client"
 
 import * as React from "react"
-import { useRouter } from "next/navigation"
+import { useSafeRouter } from "@/lib/hooks/use-safe-router"
 import {
   Table,
   TableBody,
@@ -161,16 +161,6 @@ export function getUserCellState(
 interface WatchMatrixProps {
   initialData: AuditMediaItem[]
   disableDelete?: boolean
-}
-
-function useSafeRouter():
-  | { refresh: () => void }
-  | ReturnType<typeof useRouter> {
-  try {
-    return useRouter()
-  } catch {
-    return { refresh: () => {} }
-  }
 }
 
 export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {

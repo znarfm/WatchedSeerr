@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useRouter } from "next/navigation"
+import { useSafeRouter } from "@/lib/hooks/use-safe-router"
 import {
   flexRender,
   useTable,
@@ -148,24 +148,17 @@ interface DataTableProps {
   disableDelete?: boolean
 }
 
-function useSafeRouter():
-  | { refresh: () => void }
-  | ReturnType<typeof useRouter> {
-  try {
-    return useRouter()
-  } catch {
-    return { refresh: () => {} }
-  }
-}
-
 export function DataTable({ initialData, disableDelete }: DataTableProps) {
   const effectiveDisableDelete = disableDelete ?? isDeleteDisabled()
   const router = useSafeRouter()
 
   const [data, setData] = React.useState<AuditMediaItem[]>(initialData)
-  React.useEffect(() => {
+  const [prevInitialData, setPrevInitialData] = React.useState(initialData)
+
+  if (initialData !== prevInitialData) {
+    setPrevInitialData(initialData)
     setData(initialData)
-  }, [initialData])
+  }
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [currentStatusFilter, setCurrentStatusFilter] = React.useState<
     StatusFilterOption | "all"
