@@ -1,5 +1,23 @@
-/* eslint-disable @next/next/no-img-element */
-import type { Column, ColumnDef, RowData } from "@tanstack/react-table"
+/* oxlint-disable nextjs/no-img-element */
+import {
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  createExpandedRowModel,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  filterFn_equalsString,
+  filterFn_includesString,
+  globalFilteringFeature,
+  rowExpandingFeature,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  tableFeatures,
+  type Column,
+  type ColumnDef,
+} from "@tanstack/react-table"
 import type { AuditMediaItem } from "@/types"
 import { formatMediaSize, isEmptySeries } from "@/lib/utils"
 import { cn } from "cn"
@@ -32,13 +50,6 @@ import {
   IconSparkles,
   IconDotsVertical,
 } from "@tabler/icons-react"
-
-declare module "@tanstack/react-table" {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  interface ColumnMeta<TData extends RowData, TValue> {
-    className?: string
-  }
-}
 
 export interface TableMeta {
   onToggleWhitelist: (item: AuditMediaItem) => void
@@ -74,11 +85,36 @@ export function sortInactiveDays(
   return valA - valB
 }
 
+export const auditTableFeatures = tableFeatures({
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  globalFilteringFeature,
+  rowExpandingFeature,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  filteredRowModel: createFilteredRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  expandedRowModel: createExpandedRowModel(),
+  filterFns: {
+    equalsString: filterFn_equalsString,
+    includesString: filterFn_includesString,
+  },
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+  },
+  tableMeta: {} as TableMeta,
+  columnMeta: {} as { className?: string },
+})
+
+export type AuditTableFeatures = typeof auditTableFeatures
+
 function SortHeader<TValue>({
   column,
   title,
 }: {
-  column: Column<AuditMediaItem, TValue>
+  column: Column<AuditTableFeatures, AuditMediaItem, TValue>
   title: string
 }) {
   const isSorted = column.getIsSorted()
@@ -101,7 +137,7 @@ function SortHeader<TValue>({
   )
 }
 
-export const columns: ColumnDef<AuditMediaItem>[] = [
+export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
   {
     id: "select",
     meta: {
@@ -275,9 +311,7 @@ export const columns: ColumnDef<AuditMediaItem>[] = [
       return (
         <div className="flex items-center gap-2">
           <Avatar className="size-5 shrink-0">
-            {avatarSrc && (
-              <AvatarImage src={avatarSrc} alt={username} />
-            )}
+            {avatarSrc && <AvatarImage src={avatarSrc} alt={username} />}
             <AvatarFallback className="font-mono text-[10px] uppercase">
               {username.slice(0, 2)}
             </AvatarFallback>
@@ -410,7 +444,7 @@ export const columns: ColumnDef<AuditMediaItem>[] = [
     accessorKey: "daysSinceLastPlayed",
     meta: { className: "w-24 whitespace-nowrap hidden sm:table-cell" },
     header: ({ column }) => <SortHeader column={column} title="Inactive" />,
-    sortingFn: (rowA, rowB, columnId) =>
+    sortFn: (rowA, rowB, columnId) =>
       sortInactiveDays(rowA.getValue(columnId), rowB.getValue(columnId)),
     cell: ({ row }) => {
       const days = row.original.daysSinceLastPlayed
