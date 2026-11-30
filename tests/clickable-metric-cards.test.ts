@@ -205,7 +205,10 @@ describe("Clickable Metric Cards & Table UX Seam", () => {
     assert.equal(isEmptySeries({ mediaType: "tv", sizeBytes: null }), true)
     assert.equal(isEmptySeries({ mediaType: "tv", sizeBytes: 100 }), false)
     assert.equal(isEmptySeries({ mediaType: "movie", sizeBytes: 0 }), false)
-    assert.equal(isEmptySeries({ mediaType: "movie", sizeBytes: undefined }), false)
+    assert.equal(
+      isEmptySeries({ mediaType: "movie", sizeBytes: undefined }),
+      false
+    )
   })
 
   it("resolveStatusCardClick handles status selection and toggling back to all", () => {

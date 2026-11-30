@@ -1,10 +1,7 @@
 import { describe, it } from "node:test"
 import assert from "node:assert/strict"
 import { auditMedia, invalidateAuditCache } from "../lib/audit"
-import {
-  getSeriesEpisodesAction,
-  refreshAuditAction,
-} from "../lib/actions"
+import { getSeriesEpisodesAction, refreshAuditAction } from "../lib/actions"
 import { clearEpisodeCache as invalidateEpisodeCache } from "../lib/episode-cache"
 import { SeerrClient } from "../lib/clients/seerr"
 import { JellyfinClient } from "../lib/clients/jellyfin"
@@ -587,10 +584,18 @@ describe("User Reconciliation and Watch Status Seam", () => {
       let fetchCalled = false
       globalThis.fetch = (async () => {
         fetchCalled = true
-        return { ok: true, status: 200, json: async () => ({ Items: [] }) } as unknown as Response
+        return {
+          ok: true,
+          status: 200,
+          json: async () => ({ Items: [] }),
+        } as unknown as Response
       }) as unknown as typeof globalThis.fetch
 
-      const cachedRes = await getSeriesEpisodesAction("show-123", 1399, "user-456")
+      const cachedRes = await getSeriesEpisodesAction(
+        "show-123",
+        1399,
+        "user-456"
+      )
       assert.equal(cachedRes.success, true)
       assert.equal(cachedRes.episodes.length, 2)
       assert.equal(fetchCalled, false)
@@ -662,7 +667,7 @@ describe("User Reconciliation and Watch Status Seam", () => {
   })
 
   it("getEpisodes gracefully handles 404 by retrying without userId and fallback to empty array", async () => {
-    let callUrls: string[] = []
+    const callUrls: string[] = []
     const originalFetch = globalThis.fetch
     globalThis.fetch = (async (url: string | URL | Request) => {
       const urlStr = url.toString()
@@ -688,7 +693,8 @@ describe("User Reconciliation and Watch Status Seam", () => {
       assert.ok(callUrls.some((u) => u.includes("userId=restricted-user")))
       assert.ok(
         callUrls.some(
-          (u) => u.includes("/Shows/show-404/Episodes") && !u.includes("userId=")
+          (u) =>
+            u.includes("/Shows/show-404/Episodes") && !u.includes("userId=")
         )
       )
 

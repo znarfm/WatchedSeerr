@@ -85,7 +85,8 @@ export async function getSeriesEpisodesAction(
 ) {
   try {
     const input =
-      typeof jellyfinItemIdOrInput === "object" && jellyfinItemIdOrInput !== null
+      typeof jellyfinItemIdOrInput === "object" &&
+      jellyfinItemIdOrInput !== null
         ? jellyfinItemIdOrInput
         : {
             jellyfinItemId: jellyfinItemIdOrInput,
@@ -394,7 +395,8 @@ export async function deleteMediaAction(input: unknown) {
           if (uniqueFileIds.length === 0) {
             return {
               success: false,
-              error: "episodeFileIds array is required for watched_episodes target",
+              error:
+                "episodeFileIds array is required for watched_episodes target",
             }
           }
           const seriesFiles = await sonarr.getEpisodeFiles(series.id)
@@ -402,13 +404,16 @@ export async function deleteMediaAction(input: unknown) {
           if (uniqueFileIds.some((epId) => !validFileIds.has(epId))) {
             return {
               success: false,
-              error: "One or more episodeFileIds do not belong to the target series",
+              error:
+                "One or more episodeFileIds do not belong to the target series",
             }
           }
           const BATCH_SIZE = 8
           for (let i = 0; i < uniqueFileIds.length; i += BATCH_SIZE) {
             const batch = uniqueFileIds.slice(i, i + BATCH_SIZE)
-            await Promise.all(batch.map((epId) => sonarr.deleteEpisodeFile(epId)))
+            await Promise.all(
+              batch.map((epId) => sonarr.deleteEpisodeFile(epId))
+            )
           }
           details = `Deleted ${uniqueFileIds.length} episodes from Sonarr series: ${series.title}`
         } else if (removeFromLibrary) {
@@ -421,7 +426,9 @@ export async function deleteMediaAction(input: unknown) {
             const BATCH_SIZE = 8
             for (let i = 0; i < files.length; i += BATCH_SIZE) {
               const batch = files.slice(i, i + BATCH_SIZE)
-              await Promise.all(batch.map((f) => sonarr.deleteEpisodeFile(f.id)))
+              await Promise.all(
+                batch.map((f) => sonarr.deleteEpisodeFile(f.id))
+              )
             }
           }
           details = `Unmonitored series and deleted ${files.length} episode files from Sonarr: ${series.title}`

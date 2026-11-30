@@ -135,14 +135,13 @@ export function buildEpisodeSubRows(
       requesterState: epRequesterState,
       householdStates: epHouseholdStates,
       daysSinceLastPlayed,
-      conflictStatus:
-        epHouseholdStates.some((h) => h.status === "in_progress")
+      conflictStatus: epHouseholdStates.some((h) => h.status === "in_progress")
+        ? "conflict"
+        : ep.status === "in_progress"
           ? "conflict"
-          : ep.status === "in_progress"
-            ? "conflict"
-            : ep.status === "completed"
-              ? "safe"
-              : "ghost",
+          : ep.status === "completed"
+            ? "safe"
+            : "ghost",
       conflictReason: `Episode status: ${ep.status}`,
       isWhitelisted: item.isWhitelisted,
       episodes: [ep],

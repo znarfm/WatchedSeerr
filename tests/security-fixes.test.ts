@@ -33,7 +33,10 @@ describe("Security Regression Tests", () => {
 
     let capturedHeaders: Record<string, string> = {}
     let fetchCalled = false
-    globalThis.fetch = (async (_url: string | URL | Request, init?: RequestInit) => {
+    globalThis.fetch = (async (
+      _url: string | URL | Request,
+      init?: RequestInit
+    ) => {
       fetchCalled = true
       capturedHeaders = (init?.headers as Record<string, string>) || {}
       return new Response(new Uint8Array([1, 2]), {
@@ -189,20 +192,35 @@ describe("Security Regression Tests", () => {
     }
 
     let deleteCalled = false
-    globalThis.fetch = (async (url: string | URL | Request, init?: RequestInit) => {
+    globalThis.fetch = (async (
+      url: string | URL | Request,
+      init?: RequestInit
+    ) => {
       const u = url.toString()
       if (init?.method === "DELETE") {
         deleteCalled = true
       }
       if (u.endsWith("/api/v3/series")) {
         return new Response(
-          JSON.stringify([{ id: 10, title: "Series A", tmdbId: 2001, monitored: true }]),
+          JSON.stringify([
+            { id: 10, title: "Series A", tmdbId: 2001, monitored: true },
+          ]),
           { status: 200 }
         )
       }
       if (u.includes("/api/v3/episodefile?seriesId=10")) {
         return new Response(
-          JSON.stringify([{ id: 101, seriesId: 10, seasonNumber: 1, relativePath: "S01E01.mkv", path: "/tv/S01E01.mkv", size: 100, dateAdded: "" }]),
+          JSON.stringify([
+            {
+              id: 101,
+              seriesId: 10,
+              seasonNumber: 1,
+              relativePath: "S01E01.mkv",
+              path: "/tv/S01E01.mkv",
+              size: 100,
+              dateAdded: "",
+            },
+          ]),
           { status: 200 }
         )
       }
@@ -246,8 +264,18 @@ describe("Security Regression Tests", () => {
         return new Response(
           JSON.stringify({
             Items: [
-              { Id: "ep-1", Name: "Pilot", ParentIndexNumber: 1, IndexNumber: 1 },
-              { Id: "ep-5", Name: "Model E1", ParentIndexNumber: 1, IndexNumber: 5 },
+              {
+                Id: "ep-1",
+                Name: "Pilot",
+                ParentIndexNumber: 1,
+                IndexNumber: 1,
+              },
+              {
+                Id: "ep-5",
+                Name: "Model E1",
+                ParentIndexNumber: 1,
+                IndexNumber: 5,
+              },
             ],
           }),
           { status: 200 }
@@ -264,21 +292,55 @@ describe("Security Regression Tests", () => {
       }
       if (u.includes("/api/v3/episodefile?seriesId=99")) {
         return new Response(
-          JSON.stringify([{ id: 99901, seriesId: 99, seasonNumber: 1, relativePath: "S01E01.mkv", path: "/tv/S01E01.mkv", size: 1, dateAdded: "" }]),
+          JSON.stringify([
+            {
+              id: 99901,
+              seriesId: 99,
+              seasonNumber: 1,
+              relativePath: "S01E01.mkv",
+              path: "/tv/S01E01.mkv",
+              size: 1,
+              dateAdded: "",
+            },
+          ]),
           { status: 200 }
         )
       }
       if (u.includes("/api/v3/episode?seriesId=99")) {
         return new Response(
-          JSON.stringify([{ id: 1, seriesId: 99, episodeFileId: 99901, seasonNumber: 1, episodeNumber: 1 }]),
+          JSON.stringify([
+            {
+              id: 1,
+              seriesId: 99,
+              episodeFileId: 99901,
+              seasonNumber: 1,
+              episodeNumber: 1,
+            },
+          ]),
           { status: 200 }
         )
       }
       if (u.includes("/api/v3/episodefile?seriesId=10")) {
         return new Response(
           JSON.stringify([
-            { id: 105, seriesId: 10, seasonNumber: 1, relativePath: "Season 01/Show - S01E05 - Model E1.mkv", path: "", size: 1, dateAdded: "" },
-            { id: 101, seriesId: 10, seasonNumber: 1, relativePath: "Season 01/Show - S01E01 - Pilot.mkv", path: "", size: 1, dateAdded: "" },
+            {
+              id: 105,
+              seriesId: 10,
+              seasonNumber: 1,
+              relativePath: "Season 01/Show - S01E05 - Model E1.mkv",
+              path: "",
+              size: 1,
+              dateAdded: "",
+            },
+            {
+              id: 101,
+              seriesId: 10,
+              seasonNumber: 1,
+              relativePath: "Season 01/Show - S01E01 - Pilot.mkv",
+              path: "",
+              size: 1,
+              dateAdded: "",
+            },
           ]),
           { status: 200 }
         )
@@ -286,8 +348,20 @@ describe("Security Regression Tests", () => {
       if (u.includes("/api/v3/episode?seriesId=10")) {
         return new Response(
           JSON.stringify([
-            { id: 11, seriesId: 10, episodeFileId: 101, seasonNumber: 1, episodeNumber: 1 },
-            { id: 15, seriesId: 10, episodeFileId: 105, seasonNumber: 1, episodeNumber: 5 },
+            {
+              id: 11,
+              seriesId: 10,
+              episodeFileId: 101,
+              seasonNumber: 1,
+              episodeNumber: 1,
+            },
+            {
+              id: 15,
+              seriesId: 10,
+              episodeFileId: 105,
+              seasonNumber: 1,
+              episodeNumber: 5,
+            },
           ]),
           { status: 200 }
         )

@@ -400,9 +400,7 @@ export function MediaDetailSheetBody({
                   <span>
                     Last played:{" "}
                     {requesterLastPlayedDate
-                      ? new Date(
-                          requesterLastPlayedDate
-                        ).toLocaleDateString()
+                      ? new Date(requesterLastPlayedDate).toLocaleDateString()
                       : "Never"}
                   </span>
                 </div>

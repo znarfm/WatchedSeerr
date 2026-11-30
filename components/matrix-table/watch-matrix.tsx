@@ -141,8 +141,8 @@ export function getUserCellState(
   ).toLowerCase()
   const isRequester =
     !!item.requester.username &&
-    (((!!col.userId && reqId === col.userId.toLowerCase()) ||
-      item.requester.username.toLowerCase() === col.username.toLowerCase()))
+    ((!!col.userId && reqId === col.userId.toLowerCase()) ||
+      item.requester.username.toLowerCase() === col.username.toLowerCase())
 
   if (isRequester) {
     return { state: item.requesterState, isRequester: true }
@@ -164,7 +164,8 @@ interface WatchMatrixProps {
 }
 
 function useSafeRouter():
-  { refresh: () => void } | ReturnType<typeof useRouter> {
+  | { refresh: () => void }
+  | ReturnType<typeof useRouter> {
   try {
     return useRouter()
   } catch {
@@ -296,7 +297,8 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
         if (requesterFilter === "unrequested") {
           if (item.requester.username) return false
         } else if (
-          item.requester.username.toLowerCase() !== requesterFilter.toLowerCase()
+          item.requester.username.toLowerCase() !==
+          requesterFilter.toLowerCase()
         ) {
           return false
         }
@@ -541,10 +543,15 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                         value={statusFilter}
                         onValueChange={(val) => {
                           if (val) {
-                            if (val === "empty" && mediaTypeFilter === "movie") {
+                            if (
+                              val === "empty" &&
+                              mediaTypeFilter === "movie"
+                            ) {
                               setMediaTypeFilter("all")
                             }
-                            setStatusFilter(val as "all" | ConflictStatus | "empty")
+                            setStatusFilter(
+                              val as "all" | ConflictStatus | "empty"
+                            )
                             setPageIndex(0)
                           }
                         }}
@@ -575,7 +582,9 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                           <SelectItem value="new">New</SelectItem>
                           <SelectItem value="conflict">Conflict</SelectItem>
                           <SelectItem value="ghost">Ghost</SelectItem>
-                          <SelectItem value="empty">Empty Series (0 B)</SelectItem>
+                          <SelectItem value="empty">
+                            Empty Series (0 B)
+                          </SelectItem>
                         </SelectContent>
                       </Select>
                     </div>
@@ -1032,7 +1041,8 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                               <div>
                                 Status:{" "}
                                 {status === "in_progress" ? "in-prog" : status}{" "}
-                                ({progress}%)
+                                ({progress}
+                                %)
                               </div>
                               <div>Last played: {lastPlayed}</div>
                               <div>Play count: {playCount}</div>

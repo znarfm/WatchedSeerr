@@ -417,11 +417,15 @@ describe("MediaDetailSheet Seam", () => {
         "Parent entry does NOT show Never when subitems have playback"
       )
       assert.ok(
-        parentHtml.includes(new Date("2026-03-10T12:00:00Z").toLocaleDateString()),
+        parentHtml.includes(
+          new Date("2026-03-10T12:00:00Z").toLocaleDateString()
+        ),
         "Parent requester card shows latest date from subitem"
       )
       assert.ok(
-        parentHtml.includes(new Date("2026-03-12T15:30:00Z").toLocaleDateString()),
+        parentHtml.includes(
+          new Date("2026-03-12T15:30:00Z").toLocaleDateString()
+        ),
         "Parent household card shows latest date from subitem"
       )
 
@@ -436,10 +440,7 @@ describe("MediaDetailSheet Seam", () => {
         subItemHtml.includes("bob"),
         "Subitem shows household member bob"
       )
-      assert.ok(
-        subItemHtml.includes("100%"),
-        "Subitem shows bob 100% progress"
-      )
+      assert.ok(subItemHtml.includes("100%"), "Subitem shows bob 100% progress")
     })
   })
 })

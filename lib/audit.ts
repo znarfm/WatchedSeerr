@@ -84,7 +84,11 @@ export function buildMediaExternalLinks(params: {
   let arr: string | undefined
   if (safeServiceUrl) {
     arr = safeServiceUrl
-  } else if (mediaType === "movie" && radarrBase && (externalServiceSlug || tmdbId > 0)) {
+  } else if (
+    mediaType === "movie" &&
+    radarrBase &&
+    (externalServiceSlug || tmdbId > 0)
+  ) {
     arr = `${radarrBase}/movie/${externalServiceSlug || tmdbId}`
   } else if (mediaType === "tv" && sonarrBase) {
     arr = externalServiceSlug
@@ -100,9 +104,7 @@ export function buildMediaExternalLinks(params: {
       : undefined
 
   const seerr =
-    seerrBase && tmdbId > 0
-      ? `${seerrBase}/${mediaType}/${tmdbId}`
-      : undefined
+    seerrBase && tmdbId > 0 ? `${seerrBase}/${mediaType}/${tmdbId}` : undefined
 
   return { imdb, letterboxd, arr, jellyfin, seerr }
 }
@@ -513,7 +515,9 @@ export async function auditMedia(
     const { quality, qualityFull } = normalizeVideoQuality(videoStream, is4k)
     const sizeBytes =
       mediaType === "tv"
-        ? (epStats && epStats.totalSize > 0 ? epStats.totalSize : 0)
+        ? epStats && epStats.totalSize > 0
+          ? epStats.totalSize
+          : 0
         : (jellyfinItem.Size ?? jellyfinItem.MediaSources?.[0]?.Size ?? 0)
 
     const resolvedImdbId = jellyfinItem.ProviderIds?.Imdb || imdbId

@@ -120,9 +120,7 @@ export class SonarrClient {
   }
 
   async getEpisodes(seriesId: number): Promise<SonarrEpisode[]> {
-    return this.request<SonarrEpisode[]>(
-      `/api/v3/episode?seriesId=${seriesId}`
-    )
+    return this.request<SonarrEpisode[]>(`/api/v3/episode?seriesId=${seriesId}`)
   }
 
   async deleteEpisodeFile(episodeFileId: number): Promise<boolean> {
