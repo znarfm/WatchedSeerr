@@ -4,17 +4,12 @@ import * as React from "react"
 import { useRouter } from "next/navigation"
 import {
   flexRender,
-  getCoreRowModel,
-  getExpandedRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
+  useTable,
   type ColumnFiltersState,
+  type ColumnVisibilityState,
   type ExpandedState,
   type PaginationState,
   type SortingState,
-  type VisibilityState,
 } from "@tanstack/react-table"
 import {
   Table,
@@ -50,7 +45,7 @@ import {
   MediaDetailSheet,
   type DeleteTarget,
 } from "@/components/media-detail-sheet"
-import { columns, type TableMeta } from "./columns"
+import { auditTableFeatures, columns, type TableMeta } from "./columns"
 import {
   toggleWhitelistAction,
   getSeriesEpisodesAction,
@@ -154,7 +149,8 @@ interface DataTableProps {
 }
 
 function useSafeRouter():
-  { refresh: () => void } | ReturnType<typeof useRouter> {
+  | { refresh: () => void }
+  | ReturnType<typeof useRouter> {
   try {
     return useRouter()
   } catch {
@@ -188,7 +184,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
     Record<string, boolean>
   >({})
   const [columnVisibility, setColumnVisibility] =
-    React.useState<VisibilityState>({
+    React.useState<ColumnVisibilityState>({
       mediaType: false,
       whitelisted: false,
     })
@@ -336,12 +332,14 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                   requesterState: {
                     ...i.requesterState,
                     lastPlayedDate:
-                      requesterLastPlayedDate || i.requesterState.lastPlayedDate,
+                      requesterLastPlayedDate ||
+                      i.requesterState.lastPlayedDate,
                   },
                   householdStates: i.householdStates.map((h) => ({
                     ...h,
                     lastPlayedDate:
-                      householdLastPlayedDates.get(h.userId) || h.lastPlayedDate,
+                      householdLastPlayedDates.get(h.userId) ||
+                      h.lastPlayedDate,
                   })),
                 }
               : i
@@ -364,7 +362,8 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
     return active.filter((item) => item.conflictStatus === currentStatusFilter)
   }, [data, currentStatusFilter])
 
-  const table = useReactTable({
+  const table = useTable({
+    features: auditTableFeatures,
     data: filteredData,
     columns,
     state: {
@@ -386,11 +385,6 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
     autoResetPageIndex: false,
     getSubRows: (row) => row.subRows,
     paginateExpandedRows: false,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
-    getExpandedRowModel: getExpandedRowModel(),
     meta: {
       onToggleWhitelist: handleToggleWhitelist,
       onDelete: handleDelete,
@@ -1215,14 +1209,14 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
       <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-muted-foreground">
         <div className="flex items-center gap-4">
           <div className="font-mono">
-            Page {table.getState().pagination.pageIndex + 1} of{" "}
+            Page {table.state.pagination.pageIndex + 1} of{" "}
             {Math.max(1, table.getPageCount())} (
             {table.getFilteredRowModel().rows.length} items)
           </div>
           <div className="flex items-center gap-1.5">
             <span className="text-muted-foreground">Rows per page:</span>
             <Select
-              value={String(table.getState().pagination.pageSize)}
+              value={String(table.state.pagination.pageSize)}
               onValueChange={(val) => {
                 table.setPageSize(Number(val))
               }}
