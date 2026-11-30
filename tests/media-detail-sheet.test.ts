@@ -214,7 +214,10 @@ describe("MediaDetailSheet Seam", () => {
     it("renders retention status banner for safe, new, conflict, and ghost", () => {
       const safeHtml = renderBody({ selectedItem: mockMovie })
       assert.ok(safeHtml.includes("safe Status"), "Renders safe Status")
-      assert.ok(safeHtml.includes("text-emerald-400"), "Emerald text for safe")
+      assert.ok(
+        safeHtml.includes("text-status-success"),
+        "Success text for safe"
+      )
 
       const conflictHtml = renderBody({ selectedItem: mockTvSeries })
       assert.ok(
@@ -222,8 +225,8 @@ describe("MediaDetailSheet Seam", () => {
         "Renders conflict Status"
       )
       assert.ok(
-        conflictHtml.includes("text-amber-400"),
-        "Amber text for conflict"
+        conflictHtml.includes("text-status-warning"),
+        "Warning text for conflict"
       )
 
       const newHtml = renderBody({
@@ -234,7 +237,7 @@ describe("MediaDetailSheet Seam", () => {
         },
       })
       assert.ok(newHtml.includes("new Status"), "Renders new Status")
-      assert.ok(newHtml.includes("bg-sky-500/10"), "Sky styling for new")
+      assert.ok(newHtml.includes("bg-status-info/10"), "Info styling for new")
 
       const ghostHtml = renderBody({
         selectedItem: {
@@ -244,7 +247,10 @@ describe("MediaDetailSheet Seam", () => {
         },
       })
       assert.ok(ghostHtml.includes("ghost Status"), "Renders ghost Status")
-      assert.ok(ghostHtml.includes("text-rose-400"), "Rose styling for ghost")
+      assert.ok(
+        ghostHtml.includes("text-status-danger"),
+        "Danger styling for ghost"
+      )
     })
 
     it("renders overview when present and omits when absent", () => {
@@ -269,7 +275,7 @@ describe("MediaDetailSheet Seam", () => {
         "Household header present"
       )
       assert.ok(
-        html.includes("border-primary/40"),
+        html.includes("ring-primary/40"),
         "Requester card has primary border highlight"
       )
       assert.ok(html.includes("alice (Requester)"), "Requester label present")
@@ -286,7 +292,8 @@ describe("MediaDetailSheet Seam", () => {
 
       // Alice (requester) has avatar URL -> AvatarImage present
       const aliceAvatar =
-        requesterCard.props.children[0].props.children[0].props.children[0]
+        requesterCard.props.children.props.children[0].props.children[0].props
+          .children[0]
       assert.ok(
         aliceAvatar.props.children[0],
         "Alice Avatar has AvatarImage element"
@@ -298,7 +305,8 @@ describe("MediaDetailSheet Seam", () => {
 
       // Bob has avatarUrl -> AvatarImage present
       const bobAvatar =
-        householdCards[0].props.children[0].props.children[0].props.children[0]
+        householdCards[0].props.children.props.children[0].props.children[0]
+          .props.children[0]
       assert.ok(
         bobAvatar.props.children[0],
         "Bob Avatar has AvatarImage element"
@@ -310,7 +318,8 @@ describe("MediaDetailSheet Seam", () => {
 
       // Charlie has NO avatarUrl -> AvatarImage is undefined/falsy
       const charlieAvatar =
-        householdCards[1].props.children[0].props.children[0].props.children[0]
+        householdCards[1].props.children.props.children[0].props.children[0]
+          .props.children[0]
       assert.equal(
         charlieAvatar.props.children[0],
         undefined,

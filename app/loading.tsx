@@ -44,7 +44,12 @@ export default function Loading() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="sticky -left-px z-20 w-10 max-w-10 min-w-10 border-r border-border bg-background p-0 text-center">
+              <TableHead
+                sticky="left"
+                padding="none"
+                align="center"
+                className="w-10 max-w-10 min-w-10"
+              >
                 <div className="flex size-full items-center justify-center p-2">
                   <Skeleton className="size-4" />
                 </div>
@@ -81,7 +86,12 @@ export default function Loading() {
           <TableBody>
             {Array.from({ length: 10 }).map((_, idx) => (
               <TableRow key={idx}>
-                <TableCell className="sticky -left-px z-10 w-10 max-w-10 min-w-10 border-r border-border bg-background p-0 text-center">
+                <TableCell
+                  sticky="left"
+                  padding="none"
+                  align="center"
+                  className="w-10 max-w-10 min-w-10"
+                >
                   <div className="flex size-full items-center justify-center p-2">
                     <Skeleton className="size-4" />
                   </div>
@@ -97,7 +107,7 @@ export default function Loading() {
                 </TableCell>
                 <TableCell className="w-40">
                   <div className="flex items-center gap-2">
-                    <Skeleton className="size-5 shrink-0 rounded-full" />
+                    <Skeleton shape="circle" className="size-5 shrink-0" />
                     <Skeleton className="h-3.5 w-16" />
                   </div>
                 </TableCell>
@@ -112,8 +122,8 @@ export default function Loading() {
                 </TableCell>
                 <TableCell className="hidden w-28 md:table-cell">
                   <div className="flex -space-x-1">
-                    <Skeleton className="size-5 rounded-full" />
-                    <Skeleton className="size-5 rounded-full" />
+                    <Skeleton shape="circle" className="size-5" />
+                    <Skeleton shape="circle" className="size-5" />
                   </div>
                 </TableCell>
                 <TableCell className="hidden w-36 md:table-cell">

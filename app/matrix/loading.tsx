@@ -27,16 +27,23 @@ export default function MatrixLoading() {
         <Table>
           <TableHeader>
             <TableRow>
-              <TableHead className="sticky left-0 z-20 w-32 max-w-32 min-w-32 border-r border-border bg-card p-2 sm:w-auto sm:max-w-none sm:min-w-65 sm:p-3">
+              <TableHead
+                sticky="left-card"
+                padding="compact"
+                className="w-32 max-w-32 min-w-32 sm:w-auto sm:max-w-none sm:min-w-65"
+              >
                 <Skeleton className="h-4 w-20" />
               </TableHead>
               {Array.from({ length: 4 }).map((_, i) => (
                 <TableHead
                   key={i}
-                  className="min-w-25 border-r border-border p-2 text-center"
+                  bordered
+                  align="center"
+                  padding="default"
+                  className="min-w-25"
                 >
                   <div className="flex flex-col items-center gap-1">
-                    <Skeleton className="size-6 rounded-full" />
+                    <Skeleton shape="circle" className="size-6" />
                     <Skeleton className="h-3 w-12" />
                     <Skeleton className="h-2.5 w-14" />
                   </div>
@@ -47,7 +54,11 @@ export default function MatrixLoading() {
           <TableBody>
             {Array.from({ length: 10 }).map((_, idx) => (
               <TableRow key={idx}>
-                <TableCell className="sticky left-0 z-10 w-32 max-w-32 min-w-32 border-r border-border bg-card p-2 sm:w-auto sm:max-w-none sm:min-w-65 sm:p-3">
+                <TableCell
+                  sticky="left-card"
+                  padding="compact"
+                  className="w-32 max-w-32 min-w-32 sm:w-auto sm:max-w-none sm:min-w-65"
+                >
                   <div className="flex items-center gap-2 sm:gap-3">
                     <Skeleton className="h-11 w-8 shrink-0" />
                     <div className="min-w-0 flex-1 space-y-1">
@@ -57,10 +68,7 @@ export default function MatrixLoading() {
                   </div>
                 </TableCell>
                 {Array.from({ length: 4 }).map((_, uIdx) => (
-                  <TableCell
-                    key={uIdx}
-                    className="border-r border-border p-2 text-center"
-                  >
+                  <TableCell key={uIdx} bordered align="center">
                     <div className="flex flex-col items-center justify-center gap-1">
                       <Skeleton className="h-3 w-10" />
                       <Skeleton className="h-1.5 w-12" />

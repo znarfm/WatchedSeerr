@@ -51,7 +51,7 @@ export function NavHeader() {
             <span className="block truncate font-title text-xs font-semibold tracking-tight uppercase sm:text-sm">
               WatchedSeerr
             </span>
-            <p className="hidden text-[11px] text-muted-foreground sm:block">
+            <p className="hidden text-2xs text-muted-foreground sm:block">
               Media retention &amp; lifecycle auditor
             </p>
           </div>

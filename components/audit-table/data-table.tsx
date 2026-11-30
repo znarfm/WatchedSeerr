@@ -440,20 +440,17 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           className="w-full cursor-pointer text-left focus-visible:outline-none"
         >
           <Card
-            className={cn(
-              "transition-colors",
-              currentStatusFilter === "all"
-                ? "border-primary/50 bg-muted/25 ring-1 ring-primary"
-                : "border-border bg-muted/10 hover:bg-muted/20"
-            )}
+            variant="stat"
+            tone="default"
+            active={currentStatusFilter === "all"}
           >
-            <CardHeader className="flex flex-row items-center justify-between px-3 pt-3 pb-1">
-              <CardTitle className="text-[11px] font-normal tracking-wider text-muted-foreground uppercase">
+            <CardHeader variant="stat">
+              <CardTitle variant="stat" tone="muted">
                 Total Audited
               </CardTitle>
               <IconDatabase className="size-3.5 text-muted-foreground" />
             </CardHeader>
-            <CardContent className="px-3 pb-3">
+            <CardContent variant="stat">
               <span className="font-mono text-2xl font-bold">
                 {metricCounts.total}
               </span>
@@ -468,21 +465,18 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           className="w-full cursor-pointer text-left focus-visible:outline-none"
         >
           <Card
-            className={cn(
-              "transition-colors",
-              currentStatusFilter === "safe"
-                ? "border-emerald-500/40 bg-emerald-500/15 ring-1 ring-emerald-500"
-                : "border-emerald-500/20 bg-emerald-500/5 hover:bg-emerald-500/10"
-            )}
+            variant="stat"
+            tone="success"
+            active={currentStatusFilter === "safe"}
           >
-            <CardHeader className="flex flex-row items-center justify-between px-3 pt-3 pb-1">
-              <CardTitle className="text-[11px] font-normal tracking-wider text-emerald-400 uppercase">
+            <CardHeader variant="stat">
+              <CardTitle variant="stat" tone="success">
                 Safe to Purge
               </CardTitle>
-              <IconCheck className="size-3.5 text-emerald-400" />
+              <IconCheck className="size-3.5 text-status-success" />
             </CardHeader>
-            <CardContent className="px-3 pb-3">
-              <span className="font-mono text-2xl font-bold text-emerald-400">
+            <CardContent variant="stat">
+              <span className="font-mono text-2xl font-bold text-status-success">
                 {metricCounts.safe}
               </span>
             </CardContent>
@@ -496,21 +490,18 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           className="w-full cursor-pointer text-left focus-visible:outline-none"
         >
           <Card
-            className={cn(
-              "transition-colors",
-              currentStatusFilter === "new"
-                ? "border-sky-500/40 bg-sky-500/15 ring-1 ring-sky-500"
-                : "border-sky-500/20 bg-sky-500/5 hover:bg-sky-500/10"
-            )}
+            variant="stat"
+            tone="info"
+            active={currentStatusFilter === "new"}
           >
-            <CardHeader className="flex flex-row items-center justify-between px-3 pt-3 pb-1">
-              <CardTitle className="text-[11px] font-normal tracking-wider text-sky-400 uppercase">
+            <CardHeader variant="stat">
+              <CardTitle variant="stat" tone="info">
                 New / Unwatched
               </CardTitle>
-              <IconSparkles className="size-3.5 text-sky-400" />
+              <IconSparkles className="size-3.5 text-status-info" />
             </CardHeader>
-            <CardContent className="px-3 pb-3">
-              <span className="font-mono text-2xl font-bold text-sky-500">
+            <CardContent variant="stat">
+              <span className="font-mono text-2xl font-bold text-status-info">
                 {metricCounts.newCount}
               </span>
             </CardContent>
@@ -524,21 +515,18 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           className="w-full cursor-pointer text-left focus-visible:outline-none"
         >
           <Card
-            className={cn(
-              "transition-colors",
-              currentStatusFilter === "conflict"
-                ? "border-amber-500/40 bg-amber-500/15 ring-1 ring-amber-500"
-                : "border-amber-500/20 bg-amber-500/5 hover:bg-amber-500/10"
-            )}
+            variant="stat"
+            tone="warning"
+            active={currentStatusFilter === "conflict"}
           >
-            <CardHeader className="flex flex-row items-center justify-between px-3 pt-3 pb-1">
-              <CardTitle className="text-[11px] font-normal tracking-wider text-amber-400 uppercase">
+            <CardHeader variant="stat">
+              <CardTitle variant="stat" tone="warning">
                 Active Conflicts
               </CardTitle>
-              <IconAlertTriangle className="size-3.5 text-amber-400" />
+              <IconAlertTriangle className="size-3.5 text-status-warning" />
             </CardHeader>
-            <CardContent className="px-3 pb-3">
-              <span className="font-mono text-2xl font-bold text-amber-400">
+            <CardContent variant="stat">
+              <span className="font-mono text-2xl font-bold text-status-warning">
                 {metricCounts.conflict}
               </span>
             </CardContent>
@@ -552,21 +540,18 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           className="w-full cursor-pointer text-left focus-visible:outline-none"
         >
           <Card
-            className={cn(
-              "transition-colors",
-              currentStatusFilter === "ghost"
-                ? "border-rose-500/40 bg-rose-500/15 ring-1 ring-rose-500"
-                : "border-rose-500/20 bg-rose-500/5 hover:bg-rose-500/10"
-            )}
+            variant="stat"
+            tone="danger"
+            active={currentStatusFilter === "ghost"}
           >
-            <CardHeader className="flex flex-row items-center justify-between px-3 pt-3 pb-1">
-              <CardTitle className="text-[11px] font-normal tracking-wider text-rose-400 uppercase">
+            <CardHeader variant="stat">
+              <CardTitle variant="stat" tone="danger">
                 Ghost Requests
               </CardTitle>
-              <IconGhost className="size-3.5 text-rose-400" />
+              <IconGhost className="size-3.5 text-status-danger" />
             </CardHeader>
-            <CardContent className="px-3 pb-3">
-              <span className="font-mono text-2xl font-bold text-rose-400">
+            <CardContent variant="stat">
+              <span className="font-mono text-2xl font-bold text-status-danger">
                 {metricCounts.ghost}
               </span>
             </CardContent>
@@ -580,21 +565,18 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           className="w-full cursor-pointer text-left focus-visible:outline-none"
         >
           <Card
-            className={cn(
-              "transition-colors",
-              currentStatusFilter === "empty"
-                ? "border-purple-500/40 bg-purple-500/15 ring-1 ring-purple-500"
-                : "border-purple-500/20 bg-purple-500/5 hover:bg-purple-500/10"
-            )}
+            variant="stat"
+            tone="special"
+            active={currentStatusFilter === "empty"}
           >
-            <CardHeader className="flex flex-row items-center justify-between px-3 pt-3 pb-1">
-              <CardTitle className="text-[11px] font-normal tracking-wider text-purple-400 uppercase">
+            <CardHeader variant="stat">
+              <CardTitle variant="stat" tone="special">
                 Empty Series
               </CardTitle>
-              <IconDeviceTv className="size-3.5 text-purple-400" />
+              <IconDeviceTv className="size-3.5 text-status-special" />
             </CardHeader>
-            <CardContent className="px-3 pb-3">
-              <span className="font-mono text-2xl font-bold text-purple-400">
+            <CardContent variant="stat">
+              <span className="font-mono text-2xl font-bold text-status-special">
                 {metricCounts.emptySeries}
               </span>
             </CardContent>
@@ -623,7 +605,8 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                     e.currentTarget.blur()
                   }
                 }}
-                className="h-8 bg-background pr-8 pl-8 text-xs"
+                surface="background"
+                padding="search"
               />
               <IconSearch className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground" />
               {globalFilter && (
@@ -632,15 +615,14 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                   onClick={() => setGlobalFilter("")}
                   className="absolute top-1/2 right-2 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground"
                 >
-                  <Kbd className="h-4 px-1 text-[10px]">Esc</Kbd>
+                  <Kbd size="xs">Esc</Kbd>
                 </button>
               )}
             </div>
 
             <Button
               variant="outline"
-              size="sm"
-              className="h-8 shrink-0 px-2.5 text-xs"
+              className="shrink-0"
               disabled={isPending || isRefreshing}
               onClick={handleRefresh}
               aria-label="Refresh audit data"
@@ -666,17 +648,14 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               }}
             >
               <TabsList>
-                <TabsTrigger value="all" className="text-[11px] uppercase">
+                <TabsTrigger value="all" variant="compact">
                   All
                 </TabsTrigger>
-                <TabsTrigger
-                  value="movie"
-                  className="gap-1 text-[11px] uppercase"
-                >
+                <TabsTrigger value="movie" variant="compact">
                   <IconMovie className="size-3.5" />
                   Movie
                 </TabsTrigger>
-                <TabsTrigger value="tv" className="gap-1 text-[11px] uppercase">
+                <TabsTrigger value="tv" variant="compact">
                   <IconDeviceTv className="size-3.5" />
                   TV
                 </TabsTrigger>
@@ -687,167 +666,175 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               <Drawer showSwipeHandle>
                 <DrawerTrigger
                   render={
-                    <Button
-                      variant={isFiltered ? "default" : "outline"}
-                      size="sm"
-                      className="h-8 gap-1.5 px-2.5 text-xs"
-                    >
+                    <Button variant={isFiltered ? "default" : "outline"}>
                       <IconFilter className="size-3.5" />
                       <span>Filters</span>
                       {activeFilterCount > 0 && (
-                        <span className="flex size-4 items-center justify-center rounded-full bg-background text-[10px] font-bold text-foreground">
+                        <span className="flex size-4 items-center justify-center rounded-full bg-background text-3xs font-bold text-foreground">
                           {activeFilterCount}
                         </span>
                       )}
                     </Button>
                   }
                 />
-                <DrawerContent className="p-5 pt-2">
-                  <DrawerHeader className="mb-4 text-left">
-                    <DrawerTitle className="text-sm font-semibold">
-                      Filter Audit Queue
-                    </DrawerTitle>
-                    <DrawerDescription className="text-xs text-muted-foreground">
-                      Filter by requester, playback status, or whitelist tag.
-                    </DrawerDescription>
-                  </DrawerHeader>
-
-                  <div className="space-y-3.5">
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-muted-foreground">
-                        Requester
-                      </label>
-                      <Select
-                        value={currentRequesterFilter}
-                        onValueChange={(val) => {
-                          table
-                            .getColumn("requester")
-                            ?.setFilterValue(
-                              !val || val === "all" ? undefined : val
-                            )
-                        }}
-                      >
-                        <SelectTrigger className="h-9 w-full bg-background text-xs">
-                          <div className="flex items-center gap-1.5 truncate">
-                            <IconUser className="size-3.5 shrink-0 text-muted-foreground" />
-                            <SelectValue placeholder="All Requesters">
-                              {(val) =>
-                                !val || val === "all"
-                                  ? "All Requesters"
-                                  : val === "unrequested"
-                                    ? "Unrequested"
-                                    : val
-                              }
-                            </SelectValue>
-                          </div>
-                        </SelectTrigger>
-                        <SelectContent alignItemWithTrigger={false}>
-                          <SelectItem value="all">All Requesters</SelectItem>
-                          {hasUnrequested && (
-                            <SelectItem value="unrequested">
-                              Unrequested
-                            </SelectItem>
-                          )}
-                          {uniqueRequesters.map((user) => (
-                            <SelectItem key={user} value={user}>
-                              {user}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                <DrawerContent>
+                  <div className="p-5 pt-2">
+                    <div className="mb-4 text-left">
+                      <DrawerHeader>
+                        <DrawerTitle>Filter Audit Queue</DrawerTitle>
+                        <DrawerDescription>
+                          Filter by requester, playback status, or whitelist
+                          tag.
+                        </DrawerDescription>
+                      </DrawerHeader>
                     </div>
 
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-muted-foreground">
-                        Watch State
-                      </label>
-                      <Select
-                        value={currentWatchStateFilter}
-                        onValueChange={(val) => {
-                          table
-                            .getColumn("progress")
-                            ?.setFilterValue(
-                              !val || val === "all" ? undefined : val
-                            )
-                        }}
-                      >
-                        <SelectTrigger className="h-9 w-full bg-background text-xs">
-                          <div className="flex items-center gap-1.5 truncate">
-                            <IconPlayerPlay className="size-3.5 shrink-0 text-muted-foreground" />
-                            <SelectValue placeholder="All Watch States">
-                              {(val) =>
-                                val === "completed"
-                                  ? "Completed"
-                                  : val === "in_progress"
-                                    ? "In Progress"
-                                    : val === "unplayed"
-                                      ? "Unplayed"
-                                      : "All Watch States"
-                              }
-                            </SelectValue>
-                          </div>
-                        </SelectTrigger>
-                        <SelectContent alignItemWithTrigger={false}>
-                          <SelectItem value="all">All Watch States</SelectItem>
-                          <SelectItem value="completed">Completed</SelectItem>
-                          <SelectItem value="in_progress">
-                            In Progress
-                          </SelectItem>
-                          <SelectItem value="unplayed">Unplayed</SelectItem>
-                        </SelectContent>
-                      </Select>
-                    </div>
+                    <div className="space-y-3.5">
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-medium text-muted-foreground">
+                          Requester
+                        </label>
+                        <Select
+                          value={currentRequesterFilter}
+                          onValueChange={(val) => {
+                            table
+                              .getColumn("requester")
+                              ?.setFilterValue(
+                                !val || val === "all" ? undefined : val
+                              )
+                          }}
+                        >
+                          <SelectTrigger
+                            size="lg"
+                            surface="background"
+                            className="w-full"
+                          >
+                            <div className="flex items-center gap-1.5 truncate">
+                              <IconUser className="size-3.5 shrink-0 text-muted-foreground" />
+                              <SelectValue placeholder="All Requesters">
+                                {(val) =>
+                                  !val || val === "all"
+                                    ? "All Requesters"
+                                    : val === "unrequested"
+                                      ? "Unrequested"
+                                      : val
+                                }
+                              </SelectValue>
+                            </div>
+                          </SelectTrigger>
+                          <SelectContent alignItemWithTrigger={false}>
+                            <SelectItem value="all">All Requesters</SelectItem>
+                            {hasUnrequested && (
+                              <SelectItem value="unrequested">
+                                Unrequested
+                              </SelectItem>
+                            )}
+                            {uniqueRequesters.map((user) => (
+                              <SelectItem key={user} value={user}>
+                                {user}
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
 
-                    <div className="space-y-1.5">
-                      <label className="text-xs font-medium text-muted-foreground">
-                        Whitelist Protection
-                      </label>
-                      <Select
-                        value={currentWhitelistFilter}
-                        onValueChange={(val) => {
-                          table
-                            .getColumn("whitelisted")
-                            ?.setFilterValue(
-                              !val || val === "all" ? undefined : val
-                            )
-                        }}
-                      >
-                        <SelectTrigger className="h-9 w-full bg-background text-xs">
-                          <div className="flex items-center gap-1.5 truncate">
-                            <IconBookmark className="size-3.5 shrink-0 text-muted-foreground" />
-                            <SelectValue placeholder="All Items">
-                              {(val) =>
-                                val === "whitelisted"
-                                  ? "Whitelisted"
-                                  : val === "unprotected"
-                                    ? "Unprotected"
-                                    : "All Items"
-                              }
-                            </SelectValue>
-                          </div>
-                        </SelectTrigger>
-                        <SelectContent alignItemWithTrigger={false}>
-                          <SelectItem value="all">All Items</SelectItem>
-                          <SelectItem value="whitelisted">
-                            Whitelisted
-                          </SelectItem>
-                          <SelectItem value="unprotected">
-                            Unprotected
-                          </SelectItem>
-                        </SelectContent>
-                      </Select>
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-medium text-muted-foreground">
+                          Watch State
+                        </label>
+                        <Select
+                          value={currentWatchStateFilter}
+                          onValueChange={(val) => {
+                            table
+                              .getColumn("progress")
+                              ?.setFilterValue(
+                                !val || val === "all" ? undefined : val
+                              )
+                          }}
+                        >
+                          <SelectTrigger
+                            size="lg"
+                            surface="background"
+                            className="w-full"
+                          >
+                            <div className="flex items-center gap-1.5 truncate">
+                              <IconPlayerPlay className="size-3.5 shrink-0 text-muted-foreground" />
+                              <SelectValue placeholder="All Watch States">
+                                {(val) =>
+                                  val === "completed"
+                                    ? "Completed"
+                                    : val === "in_progress"
+                                      ? "In Progress"
+                                      : val === "unplayed"
+                                        ? "Unplayed"
+                                        : "All Watch States"
+                                }
+                              </SelectValue>
+                            </div>
+                          </SelectTrigger>
+                          <SelectContent alignItemWithTrigger={false}>
+                            <SelectItem value="all">
+                              All Watch States
+                            </SelectItem>
+                            <SelectItem value="completed">Completed</SelectItem>
+                            <SelectItem value="in_progress">
+                              In Progress
+                            </SelectItem>
+                            <SelectItem value="unplayed">Unplayed</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label className="text-xs font-medium text-muted-foreground">
+                          Whitelist Protection
+                        </label>
+                        <Select
+                          value={currentWhitelistFilter}
+                          onValueChange={(val) => {
+                            table
+                              .getColumn("whitelisted")
+                              ?.setFilterValue(
+                                !val || val === "all" ? undefined : val
+                              )
+                          }}
+                        >
+                          <SelectTrigger
+                            size="lg"
+                            surface="background"
+                            className="w-full"
+                          >
+                            <div className="flex items-center gap-1.5 truncate">
+                              <IconBookmark className="size-3.5 shrink-0 text-muted-foreground" />
+                              <SelectValue placeholder="All Items">
+                                {(val) =>
+                                  val === "whitelisted"
+                                    ? "Whitelisted"
+                                    : val === "unprotected"
+                                      ? "Unprotected"
+                                      : "All Items"
+                                }
+                              </SelectValue>
+                            </div>
+                          </SelectTrigger>
+                          <SelectContent alignItemWithTrigger={false}>
+                            <SelectItem value="all">All Items</SelectItem>
+                            <SelectItem value="whitelisted">
+                              Whitelisted
+                            </SelectItem>
+                            <SelectItem value="unprotected">
+                              Unprotected
+                            </SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
                     </div>
                   </div>
                 </DrawerContent>
               </Drawer>
 
               {isFiltered && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="h-8 px-2 text-xs text-muted-foreground hover:text-foreground"
-                  onClick={handleResetFilters}
-                >
+                <Button variant="ghost-muted" onClick={handleResetFilters}>
                   Reset
                 </Button>
               )}
@@ -871,16 +858,17 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                     e.currentTarget.blur()
                   }
                 }}
-                className="h-8 bg-background pr-16 pl-8 text-xs"
+                surface="background"
+                padding="search-kbd"
               />
               <IconSearch className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground" />
               <div className="pointer-events-none absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-0.5">
                 {globalFilter ? (
-                  <Kbd className="h-4 px-1 text-[10px]">Esc</Kbd>
+                  <Kbd size="xs">Esc</Kbd>
                 ) : (
                   <KbdGroup>
-                    <Kbd className="h-4 px-1 text-[10px]">Ctrl</Kbd>
-                    <Kbd className="h-4 px-1 text-[10px]">K</Kbd>
+                    <Kbd size="xs">Ctrl</Kbd>
+                    <Kbd size="xs">K</Kbd>
                   </KbdGroup>
                 )}
               </div>
@@ -898,17 +886,14 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               }}
             >
               <TabsList>
-                <TabsTrigger value="all" className="text-[11px] uppercase">
+                <TabsTrigger value="all" variant="compact">
                   All
                 </TabsTrigger>
-                <TabsTrigger
-                  value="movie"
-                  className="gap-1 text-[11px] uppercase"
-                >
+                <TabsTrigger value="movie" variant="compact">
                   <IconMovie className="size-3.5" />
                   Movie
                 </TabsTrigger>
-                <TabsTrigger value="tv" className="gap-1 text-[11px] uppercase">
+                <TabsTrigger value="tv" variant="compact">
                   <IconDeviceTv className="size-3.5" />
                   TV
                 </TabsTrigger>
@@ -924,10 +909,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                     ?.setFilterValue(!val || val === "all" ? undefined : val)
                 }}
               >
-                <SelectTrigger
-                  size="sm"
-                  className="h-8 min-w-36 bg-background text-xs"
-                >
+                <SelectTrigger surface="background" className="min-w-36">
                   <div className="flex items-center gap-1.5 truncate">
                     <IconUser className="size-3.5 shrink-0 text-muted-foreground" />
                     <SelectValue placeholder="All Requesters">
@@ -962,10 +944,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                     ?.setFilterValue(!val || val === "all" ? undefined : val)
                 }}
               >
-                <SelectTrigger
-                  size="sm"
-                  className="h-8 min-w-36 bg-background text-xs"
-                >
+                <SelectTrigger surface="background" className="min-w-36">
                   <div className="flex items-center gap-1.5 truncate">
                     <IconPlayerPlay className="size-3.5 shrink-0 text-muted-foreground" />
                     <SelectValue placeholder="All Watch States">
@@ -997,10 +976,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                     ?.setFilterValue(!val || val === "all" ? undefined : val)
                 }}
               >
-                <SelectTrigger
-                  size="sm"
-                  className="h-8 min-w-32 bg-background text-xs"
-                >
+                <SelectTrigger surface="background" className="min-w-32">
                   <div className="flex items-center gap-1.5 truncate">
                     <IconBookmark className="size-3.5 shrink-0 text-muted-foreground" />
                     <SelectValue placeholder="All Items">
@@ -1023,9 +999,8 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
 
               {isFiltered && (
                 <Button
-                  variant="ghost"
+                  variant="ghost-muted"
                   size="xs"
-                  className="text-xs text-muted-foreground hover:text-foreground"
                   onClick={handleResetFilters}
                 >
                   Reset
@@ -1037,15 +1012,13 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           <div className="flex items-center gap-2">
             {table.getFilteredSelectedRowModel().rows.length > 0 && (
               <>
-                <Badge variant="secondary" className="font-mono text-xs">
+                <Badge variant="secondary" mono>
                   {table.getFilteredSelectedRowModel().rows.length} selected
                 </Badge>
                 {([true, false] as const).map((want) => (
                   <Button
                     key={String(want)}
                     variant="outline"
-                    size="xs"
-                    className="h-8 gap-1 text-xs"
                     disabled={isPending}
                     onClick={() => {
                       table
@@ -1059,7 +1032,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                     }}
                   >
                     {want ? (
-                      <IconBookmark className="size-3.5 text-amber-500" />
+                      <IconBookmark className="size-3.5 text-status-warning" />
                     ) : (
                       <IconBookmarkOff className="size-3.5" />
                     )}
@@ -1073,8 +1046,6 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                 render={
                   <Button
                     variant="outline"
-                    size="xs"
-                    className="h-8 text-xs"
                     disabled={isPending || isRefreshing}
                     onClick={handleRefresh}
                   >
@@ -1088,12 +1059,14 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                   </Button>
                 }
               />
-              <TooltipContent className="flex items-center gap-1.5">
-                <span>Refresh audit data</span>
-                <KbdGroup>
-                  <Kbd className="h-4 px-1 text-[10px]">Alt</Kbd>
-                  <Kbd className="h-4 px-1 text-[10px]">R</Kbd>
-                </KbdGroup>
+              <TooltipContent>
+                <span className="flex items-center gap-1.5">
+                  <span>Refresh audit data</span>
+                  <KbdGroup>
+                    <Kbd size="xs">Alt</Kbd>
+                    <Kbd size="xs">R</Kbd>
+                  </KbdGroup>
+                </span>
               </TooltipContent>
             </Tooltip>
           </div>
@@ -1144,10 +1117,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               ))
             ) : table.getRowModel().rows.length === 0 ? (
               <TableRow>
-                <TableCell
-                  colSpan={columns.length}
-                  className="py-8 text-center text-muted-foreground"
-                >
+                <TableCell colSpan={columns.length} padding="empty">
                   No matching media items found.
                 </TableCell>
               </TableRow>
@@ -1157,10 +1127,8 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                   <TableRow
                     data-state={row.getIsSelected() && "selected"}
                     data-subrow={row.depth > 0 ? "true" : undefined}
-                    className={cn(
-                      "group cursor-pointer hover:bg-muted/50",
-                      row.depth > 0 && "bg-muted/10 hover:bg-muted/20"
-                    )}
+                    interactive
+                    variant={row.depth > 0 ? "subrow" : "default"}
                     onClick={() => setSelectedItem(row.original)}
                   >
                     {row.getVisibleCells().map((cell) => (
@@ -1179,7 +1147,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                     Array.from({ length: 3 }).map((_, subIdx) => (
                       <TableRow
                         key={`loading-subrow-${row.id}-${subIdx}`}
-                        className="bg-muted/10"
+                        variant="subrow"
                       >
                         {row.getVisibleCells().map((cell) => (
                           <TableCell
@@ -1214,10 +1182,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                 table.setPageSize(Number(val))
               }}
             >
-              <SelectTrigger
-                size="sm"
-                className="h-7 w-20 bg-background text-xs"
-              >
+              <SelectTrigger size="sm" surface="background" className="w-20">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>

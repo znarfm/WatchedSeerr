@@ -14,8 +14,13 @@ const buttonVariants = cva(
           "bg-secondary text-secondary-foreground hover:bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)] aria-expanded:bg-secondary aria-expanded:text-secondary-foreground",
         ghost:
           "hover:bg-muted hover:text-foreground aria-expanded:bg-muted aria-expanded:text-foreground dark:hover:bg-muted/50",
+        "ghost-muted":
+          "text-muted-foreground hover:bg-muted hover:text-foreground dark:hover:bg-muted/50",
         destructive:
           "bg-destructive/10 text-destructive hover:bg-destructive/20 focus-visible:border-destructive/40 focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:hover:bg-destructive/30 dark:focus-visible:ring-destructive/40",
+        "ghost-danger":
+          "text-status-danger hover:bg-status-danger/10 hover:text-status-danger",
+        sort: "h-auto min-h-0 p-0 text-2xs font-semibold tracking-wider uppercase hover:bg-transparent",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {
@@ -25,6 +30,7 @@ const buttonVariants = cva(
         sm: "h-8 min-h-8 gap-1 rounded-none px-2.5 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 sm:h-7 sm:min-h-0 [&_svg:not([class*='size-'])]:size-3.5",
         lg: "h-10 min-h-10 gap-1.5 px-3 has-data-[icon=inline-end]:pr-2 has-data-[icon=inline-start]:pl-2 sm:h-9 sm:min-h-0 sm:px-2.5",
         icon: "size-9 min-h-9 min-w-9 sm:size-8 sm:min-h-0 sm:min-w-0",
+        "icon-2xs": "size-5 min-h-5 min-w-5 shrink-0 p-0",
         "icon-xs":
           "size-7 min-h-7 min-w-7 rounded-none sm:size-6 sm:min-h-0 sm:min-w-0 [&_svg:not([class*='size-'])]:size-3",
         "icon-sm":

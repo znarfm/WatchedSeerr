@@ -282,12 +282,12 @@ describe("Watch Matrix Unit Seams", () => {
     assert.ok(html.includes("Req: Alice"))
     // Status 'new' badge
     assert.ok(
-      html.includes("border-sky-500/40"),
-      "Status badge contains border-sky-500/40"
+      html.includes("border-status-info/30"),
+      "Status badge contains border-status-info/30"
     )
     assert.ok(
-      html.includes("text-sky-400"),
-      "Status badge contains text-sky-400"
+      html.includes("text-status-info"),
+      "Status badge contains text-status-info"
     )
     assert.ok(html.includes("New"), "Status cell renders 'New' badge text")
     // User column stats
