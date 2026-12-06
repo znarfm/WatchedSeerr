@@ -19,7 +19,12 @@ import {
   type ColumnDef,
 } from "@tanstack/react-table"
 import type { AuditMediaItem } from "@/types"
-import { formatMediaSize, getUserInitials, isEmptySeries } from "@/lib/utils"
+import {
+  buildPosterProxyUrl,
+  formatMediaSize,
+  getUserInitials,
+  isEmptySeries,
+} from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -227,17 +232,7 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
           )}
 
           {(() => {
-            const posterUrl = item.jellyfinItemId
-              ? `/api/proxy/poster?jellyfinItemId=${item.jellyfinItemId}${
-                  item.jellyfinImageTag
-                    ? `&tag=${encodeURIComponent(item.jellyfinImageTag)}`
-                    : ""
-                }`
-              : item.posterPath
-                ? `/api/proxy/poster?posterPath=${encodeURIComponent(item.posterPath)}`
-                : item.tmdbId
-                  ? `/api/proxy/poster?tmdbId=${item.tmdbId}&mediaType=${item.mediaType}`
-                  : null
+            const posterUrl = buildPosterProxyUrl(item)
 
             return (
               <div className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden border border-border bg-muted">

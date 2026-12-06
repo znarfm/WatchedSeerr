@@ -186,3 +186,45 @@ export function formatItemCount(count: number): string {
   const formatted = itemCountFormatter.format(count)
   return count === 1 ? `${formatted} item` : `${formatted} items`
 }
+
+export function buildPosterProxyUrl(
+  item: Pick<
+    AuditMediaItem,
+    "jellyfinItemId" | "jellyfinImageTag" | "posterPath" | "tmdbId" | "mediaType"
+  >,
+  width?: number
+): string | null {
+  if (item.jellyfinItemId) {
+    const widthParam = width ? `&w=${width}` : ""
+    const tagParam = item.jellyfinImageTag
+      ? `&tag=${encodeURIComponent(item.jellyfinImageTag)}`
+      : ""
+    return `/api/proxy/poster?jellyfinItemId=${item.jellyfinItemId}${widthParam}${tagParam}`
+  }
+  if (item.posterPath) {
+    return `/api/proxy/poster?posterPath=${encodeURIComponent(item.posterPath)}`
+  }
+  if (item.tmdbId) {
+    return `/api/proxy/poster?tmdbId=${item.tmdbId}&mediaType=${item.mediaType}`
+  }
+  return null
+}
+
+export function deriveRequesterOptions(items: AuditMediaItem[]): {
+  uniqueRequesters: string[]
+  hasUnrequested: boolean
+} {
+  const requesters = new Set<string>()
+  let hasUnrequested = false
+  for (const item of items) {
+    if (item.requester?.username) {
+      requesters.add(item.requester.username)
+    } else {
+      hasUnrequested = true
+    }
+  }
+  return {
+    uniqueRequesters: Array.from(requesters).sort((a, b) => a.localeCompare(b)),
+    hasUnrequested,
+  }
+}
