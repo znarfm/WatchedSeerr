@@ -33,6 +33,7 @@ import {
 import type { AuditMediaItem, MediaExternalLinks } from "@/types"
 import { IconExternalLink } from "@tabler/icons-react"
 import {
+  buildPosterProxyUrl,
   cn,
   formatMediaSize,
   getUserInitials,
@@ -124,17 +125,7 @@ export function MediaDetailSheetBody({
   const links = resolveExternalLinks(selectedItem)
   const formattedSize = formatMediaSize(selectedItem.sizeBytes)
 
-  const posterSrc = selectedItem.jellyfinItemId
-    ? `/api/proxy/poster?jellyfinItemId=${selectedItem.jellyfinItemId}&w=400${
-        selectedItem.jellyfinImageTag
-          ? `&tag=${encodeURIComponent(selectedItem.jellyfinImageTag)}`
-          : ""
-      }`
-    : selectedItem.posterPath
-      ? `/api/proxy/poster?posterPath=${encodeURIComponent(selectedItem.posterPath)}`
-      : selectedItem.tmdbId
-        ? `/api/proxy/poster?tmdbId=${selectedItem.tmdbId}&mediaType=${selectedItem.mediaType}`
-        : null
+  const posterSrc = buildPosterProxyUrl(selectedItem, 400)
 
   const formattedRequested = selectedItem.requestedAt
     ? new Date(selectedItem.requestedAt).toLocaleDateString()

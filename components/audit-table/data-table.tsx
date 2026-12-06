@@ -46,12 +46,10 @@ import {
   type DeleteTarget,
 } from "@/components/media-detail-sheet"
 import { auditTableFeatures, columns, type TableMeta } from "./columns"
+import { toggleWhitelistAction, getSeriesEpisodesAction } from "@/lib/actions"
+import { useAuditRefresh } from "@/lib/hooks/use-audit-refresh"
 import {
-  toggleWhitelistAction,
-  getSeriesEpisodesAction,
-  refreshAuditAction,
-} from "@/lib/actions"
-import {
+  deriveRequesterOptions,
   formatItemCount,
   isDeleteDisabled,
   buildEpisodeSubRows,
@@ -189,51 +187,17 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
     React.useState<DeleteTarget | null>(null)
   const [isPending, startTransition] = React.useTransition()
 
-  const [isRefreshing, setIsRefreshing] = React.useState(false)
   const searchInputRef = React.useRef<HTMLInputElement>(null)
-
-  const handleRefresh = React.useCallback(() => {
-    setIsRefreshing(true)
-    startTransition(async () => {
-      try {
-        await refreshAuditAction()
-        router.refresh()
-        try {
-          toast.add({
-            title: "Audit Refreshed",
-            description: "Latest playback and request states loaded.",
-            type: "info",
-          })
-        } catch {}
-      } catch (err: unknown) {
-        try {
-          const msg =
-            err instanceof Error ? err.message : "Failed to refresh audit data"
-          toast.add({
-            title: "Refresh Failed",
-            description: msg,
-            type: "error",
-          })
-        } catch {}
-      } finally {
-        setIsRefreshing(false)
-      }
-    })
-  }, [router])
+  const { isRefreshing, handleRefresh } = useAuditRefresh(startTransition)
 
   useTableShortcuts(searchInputRef, handleRefresh)
 
   const metricCounts = React.useMemo(() => computeMetricCounts(data), [data])
 
-  const uniqueRequesters = React.useMemo(() => {
-    return Array.from(
-      new Set(data.map((d) => d.requester.username).filter(Boolean))
-    ).sort((a, b) => a.localeCompare(b))
-  }, [data])
-
-  const hasUnrequested = React.useMemo(() => {
-    return data.some((d) => !d.requester.username)
-  }, [data])
+  const { uniqueRequesters, hasUnrequested } = React.useMemo(
+    () => deriveRequesterOptions(data),
+    [data]
+  )
 
   const handleToggleWhitelist = (item: AuditMediaItem) => {
     startTransition(async () => {
