@@ -58,7 +58,12 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer"
 import { refreshAuditAction } from "@/lib/actions"
-import { isDeleteDisabled, isEmptySeries } from "@/lib/utils"
+import {
+  formatItemCount,
+  getUserInitials,
+  isDeleteDisabled,
+  isEmptySeries,
+} from "@/lib/utils"
 import { cn } from "cn"
 import type { AuditMediaItem, ConflictStatus, UserPlaybackState } from "@/types"
 
@@ -830,11 +835,11 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                         <AvatarImage src={col.avatarUrl} alt={col.username} />
                       )}
                       <AvatarFallback mono>
-                        {col.username.slice(0, 2)}
+                        {getUserInitials(col.username)}
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex items-center gap-1">
-                      <span className="max-w-22.5 truncate">
+                      <span className="max-w-22.5 truncate" title={col.username}>
                         {col.username}
                       </span>
                       {sortField === col.key ? (
@@ -1068,9 +1073,9 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
 
       {/* Pagination Footer */}
       <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-2 text-xs text-muted-foreground">
-        <div className="font-mono">
+        <div className="font-mono tabular-nums">
           Page {clampedPageIndex + 1} of {pageCount} (
-          {filteredAndSortedItems.length} items)
+          {formatItemCount(filteredAndSortedItems.length)})
         </div>
         <div className="flex items-center gap-4">
           <div className="flex items-center gap-1.5">

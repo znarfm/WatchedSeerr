@@ -70,6 +70,8 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
+  viewportFit: "cover",
+  interactiveWidget: "resizes-content",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
     { media: "(prefers-color-scheme: dark)", color: "#09090b" },
@@ -99,7 +101,7 @@ export default function RootLayout({
         <ThemeProvider>
           <TooltipProvider>
             <Toaster>
-              <div className="flex min-h-screen flex-col bg-background text-foreground">
+              <div className="flex min-h-dvh flex-col bg-background text-foreground">
                 <NavHeader />
                 {children}
               </div>

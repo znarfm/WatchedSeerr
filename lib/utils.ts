@@ -161,3 +161,28 @@ export function buildEpisodeSubRows(
     householdLastPlayedDates: hhLatestDates,
   }
 }
+
+const graphemeSegmenter =
+  typeof Intl !== "undefined" && "Segmenter" in Intl
+    ? new Intl.Segmenter(undefined, { granularity: "grapheme" })
+    : null
+
+export function getUserInitials(name?: string | null): string {
+  const trimmed = (name ?? "").trim()
+  if (!trimmed) return "?"
+  if (graphemeSegmenter) {
+    const segments = Array.from(
+      graphemeSegmenter.segment(trimmed),
+      (s) => s.segment
+    )
+    return segments.slice(0, 2).join("").toUpperCase()
+  }
+  return Array.from(trimmed).slice(0, 2).join("").toUpperCase()
+}
+
+const itemCountFormatter = new Intl.NumberFormat()
+
+export function formatItemCount(count: number): string {
+  const formatted = itemCountFormatter.format(count)
+  return count === 1 ? `${formatted} item` : `${formatted} items`
+}

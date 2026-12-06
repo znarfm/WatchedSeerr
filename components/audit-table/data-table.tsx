@@ -52,6 +52,7 @@ import {
   refreshAuditAction,
 } from "@/lib/actions"
 import {
+  formatItemCount,
   isDeleteDisabled,
   buildEpisodeSubRows,
   isEmptySeries,
@@ -1169,10 +1170,10 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
       {/* Pagination Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-muted-foreground">
         <div className="flex items-center gap-4">
-          <div className="font-mono">
+          <div className="font-mono tabular-nums">
             Page {table.state.pagination.pageIndex + 1} of{" "}
             {Math.max(1, table.getPageCount())} (
-            {table.getFilteredRowModel().rows.length} items)
+            {formatItemCount(table.getFilteredRowModel().rows.length)})
           </div>
           <div className="flex items-center gap-1.5">
             <span className="text-muted-foreground">Rows per page:</span>

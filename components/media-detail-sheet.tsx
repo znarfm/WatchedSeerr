@@ -35,6 +35,7 @@ import { IconExternalLink } from "@tabler/icons-react"
 import {
   cn,
   formatMediaSize,
+  getUserInitials,
   isDeleteDisabled,
   buildEpisodeSubRows,
   calculateDaysAgo,
@@ -80,6 +81,36 @@ export interface MediaDetailSheetBodyProps {
   onPurge?: () => void
   isPending?: boolean
   disableDelete?: boolean
+}
+
+function PosterImage({
+  src,
+  alt,
+  mediaType,
+}: {
+  src: string | null
+  alt: string
+  mediaType: string
+}) {
+  const [failedSrc, setFailedSrc] = React.useState<string | null>(null)
+  const showPoster = Boolean(src && failedSrc !== src)
+
+  return (
+    <div className="flex h-28 w-20 shrink-0 items-center justify-center overflow-hidden border border-border bg-muted">
+      {showPoster && src ? (
+        <img
+          src={src}
+          alt={alt}
+          className="h-full w-full object-cover"
+          onError={() => setFailedSrc(src)}
+        />
+      ) : (
+        <span className="font-mono text-3xs text-muted-foreground uppercase">
+          {mediaType}
+        </span>
+      )}
+    </div>
+  )
 }
 
 export function MediaDetailSheetBody({
@@ -179,24 +210,22 @@ export function MediaDetailSheetBody({
           ? "bg-status-warning/10 border-status-warning/30 text-status-warning"
           : "bg-status-danger/10 border-status-danger/30 text-status-danger"
 
+  const visibleGenres = selectedItem.genres?.slice(0, 4) ?? []
+  const extraGenreCount = Math.max(
+    0,
+    (selectedItem.genres?.length ?? 0) - visibleGenres.length
+  )
+
   return (
     <>
       {/* Pinned Header */}
       <SheetHeader variant="pinned">
         <div className="flex gap-4">
-          <div className="flex h-28 w-20 shrink-0 items-center justify-center overflow-hidden border border-border bg-muted">
-            {posterSrc ? (
-              <img
-                src={posterSrc}
-                alt={selectedItem.title}
-                className="h-full w-full object-cover"
-              />
-            ) : (
-              <span className="font-mono text-3xs text-muted-foreground uppercase">
-                {selectedItem.mediaType}
-              </span>
-            )}
-          </div>
+          <PosterImage
+            src={posterSrc}
+            alt={selectedItem.title}
+            mediaType={selectedItem.mediaType}
+          />
 
           <div className="min-w-0 flex-1">
             <SheetTitle size="lg">{selectedItem.title}</SheetTitle>
@@ -214,11 +243,20 @@ export function MediaDetailSheetBody({
                   {selectedItem.qualityFull || selectedItem.quality}
                 </Badge>
               )}
-              {selectedItem.genres?.map((g) => (
+              {visibleGenres.map((g) => (
                 <Badge key={g} variant="outline" size="xs">
                   {g}
                 </Badge>
               ))}
+              {extraGenreCount > 0 && (
+                <Badge
+                  variant="outline"
+                  size="xs"
+                  title={selectedItem.genres?.slice(4).join(", ")}
+                >
+                  +{extraGenreCount}
+                </Badge>
+              )}
             </div>
           </div>
         </div>
@@ -376,7 +414,7 @@ export function MediaDetailSheetBody({
                           />
                         )}
                         <AvatarFallback mono>
-                          {selectedItem.requester.username.slice(0, 2)}
+                          {getUserInitials(selectedItem.requester.username)}
                         </AvatarFallback>
                       </Avatar>
                       {selectedItem.requester.username} (Requester)
@@ -419,7 +457,7 @@ export function MediaDetailSheetBody({
                             />
                           )}
                           <AvatarFallback mono>
-                            {user.username.slice(0, 2)}
+                            {getUserInitials(user.username)}
                           </AvatarFallback>
                         </Avatar>
                         {user.username}

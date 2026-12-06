@@ -19,7 +19,7 @@ import {
   type ColumnDef,
 } from "@tanstack/react-table"
 import type { AuditMediaItem } from "@/types"
-import { formatMediaSize, isEmptySeries } from "@/lib/utils"
+import { formatMediaSize, getUserInitials, isEmptySeries } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Checkbox } from "@/components/ui/checkbox"
@@ -189,7 +189,10 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
         return (
           <div className="flex items-center gap-2 pl-6">
             <span className="font-mono text-xs text-muted-foreground">↳</span>
-            <span className="truncate text-xs font-medium text-foreground">
+            <span
+              className="truncate text-xs font-medium text-foreground"
+              title={item.title}
+            >
               {item.title}
             </span>
           </div>
@@ -307,7 +310,7 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
         <div className="flex items-center gap-2">
           <Avatar size="xs">
             {avatarSrc && <AvatarImage src={avatarSrc} alt={username} />}
-            <AvatarFallback mono>{username.slice(0, 2)}</AvatarFallback>
+            <AvatarFallback mono>{getUserInitials(username)}</AvatarFallback>
           </Avatar>
           <span className="truncate">{username}</span>
         </div>
@@ -368,7 +371,7 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
                       <AvatarImage src={user.avatarUrl} alt={user.username} />
                     )}
                     <AvatarFallback mono>
-                      {user.username.slice(0, 2)}
+                      {getUserInitials(user.username)}
                     </AvatarFallback>
                   </Avatar>
                 }
