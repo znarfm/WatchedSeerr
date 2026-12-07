@@ -94,6 +94,8 @@
   --sidebar-accent-foreground: oklch(0.212 0.019 322.12);
   --sidebar-border: oklch(0.922 0.005 325.62);
   --sidebar-ring: oklch(0.711 0.019 323.02);
+  --scrollbar-thumb: oklch(0.542 0.034 322.5);
+  --scrollbar-track: transparent;
 }
 
 .dark {
@@ -133,11 +135,43 @@
   --sidebar-accent-foreground: oklch(0.985 0 0);
   --sidebar-border: oklch(1 0 0 / 10%);
   --sidebar-ring: oklch(0.542 0.034 322.5);
+  --scrollbar-thumb: oklch(0.6 0.024 322.5);
+  --scrollbar-track: transparent;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --scrollbar-thumb: oklch(0.145 0.008 326);
+    --scrollbar-track: oklch(1 0 0);
+  }
+
+  .dark {
+    --scrollbar-thumb: oklch(0.985 0 0);
+    --scrollbar-track: oklch(0.145 0.008 326);
+  }
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+  @supports not (scrollbar-color: auto) {
+    * {
+      scrollbar-width: auto;
+    }
+    *::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    *::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 9999px;
+    }
+    *::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
   }
   body {
     @apply bg-background text-foreground;
