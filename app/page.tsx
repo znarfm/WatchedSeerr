@@ -21,6 +21,7 @@ export default async function Page() {
 
   return (
     <main className="mx-auto w-full max-w-7xl flex-1 space-y-4 p-3 sm:space-y-6 sm:p-6">
+      <h1 className="sr-only">Audit Queue</h1>
       {errorMessage ? (
         <div className="space-y-2 border border-destructive/50 bg-destructive/10 p-4 text-xs text-destructive">
           <div className="font-semibold tracking-wider uppercase">

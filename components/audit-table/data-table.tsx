@@ -187,7 +187,24 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
     React.useState<DeleteTarget | null>(null)
   const [isPending, startTransition] = React.useTransition()
 
-  const searchInputRef = React.useRef<HTMLInputElement>(null)
+  const mobileSearchInputRef = React.useRef<HTMLInputElement>(null)
+  const desktopSearchInputRef = React.useRef<HTMLInputElement>(null)
+  const searchInputRef = React.useMemo<React.RefObject<HTMLInputElement | null>>(
+    () => ({
+      get current() {
+        const desktop = desktopSearchInputRef.current
+        if (desktop && desktop.offsetParent !== null) {
+          return desktop
+        }
+        const mobile = mobileSearchInputRef.current
+        if (mobile && mobile.offsetParent !== null) {
+          return mobile
+        }
+        return desktop ?? mobile
+      },
+    }),
+    []
+  )
   const { isRefreshing, handleRefresh } = useAuditRefresh(startTransition)
 
   useTableShortcuts(searchInputRef, handleRefresh)
@@ -399,10 +416,11 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
       {/* Metric Summary Cards */}
       <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
         <button
+          id="stat-filter-total"
           type="button"
           aria-pressed={currentStatusFilter === "all"}
           onClick={() => handleCardClick("all")}
-          className="w-full cursor-pointer text-left focus-visible:outline-none"
+          className="w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <Card
             variant="stat"
@@ -424,10 +442,11 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
         </button>
 
         <button
+          id="stat-filter-safe"
           type="button"
           aria-pressed={currentStatusFilter === "safe"}
           onClick={() => handleCardClick("safe")}
-          className="w-full cursor-pointer text-left focus-visible:outline-none"
+          className="w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <Card
             variant="stat"
@@ -449,10 +468,11 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
         </button>
 
         <button
+          id="stat-filter-new"
           type="button"
           aria-pressed={currentStatusFilter === "new"}
           onClick={() => handleCardClick("new")}
-          className="w-full cursor-pointer text-left focus-visible:outline-none"
+          className="w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <Card
             variant="stat"
@@ -474,10 +494,11 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
         </button>
 
         <button
+          id="stat-filter-conflict"
           type="button"
           aria-pressed={currentStatusFilter === "conflict"}
           onClick={() => handleCardClick("conflict")}
-          className="w-full cursor-pointer text-left focus-visible:outline-none"
+          className="w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <Card
             variant="stat"
@@ -499,10 +520,11 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
         </button>
 
         <button
+          id="stat-filter-ghost"
           type="button"
           aria-pressed={currentStatusFilter === "ghost"}
           onClick={() => handleCardClick("ghost")}
-          className="w-full cursor-pointer text-left focus-visible:outline-none"
+          className="w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <Card
             variant="stat"
@@ -524,10 +546,11 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
         </button>
 
         <button
+          id="stat-filter-empty"
           type="button"
           aria-pressed={currentStatusFilter === "empty"}
           onClick={() => handleCardClick("empty")}
-          className="w-full cursor-pointer text-left focus-visible:outline-none"
+          className="w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
         >
           <Card
             variant="stat"
@@ -559,7 +582,8 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
               <Input
-                ref={searchInputRef}
+                id="audit-search-mobile"
+                ref={mobileSearchInputRef}
                 type="text"
                 placeholder="Search by title..."
                 value={globalFilter ?? ""}
@@ -586,6 +610,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
             </div>
 
             <Button
+              id="audit-refresh-mobile"
               variant="outline"
               className="shrink-0"
               disabled={isPending || isRefreshing}
@@ -631,7 +656,10 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               <Drawer showSwipeHandle>
                 <DrawerTrigger
                   render={
-                    <Button variant={isFiltered ? "default" : "outline"}>
+                    <Button
+                      id="audit-filters-drawer-trigger"
+                      variant={isFiltered ? "default" : "outline"}
+                    >
                       <IconFilter className="size-3.5" />
                       <span>Filters</span>
                       {activeFilterCount > 0 && (
@@ -656,7 +684,10 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
 
                     <div className="space-y-3.5">
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-muted-foreground">
+                        <label
+                          htmlFor="audit-filter-requester-mobile"
+                          className="text-xs font-medium text-muted-foreground"
+                        >
                           Requester
                         </label>
                         <Select
@@ -670,6 +701,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                           }}
                         >
                           <SelectTrigger
+                            id="audit-filter-requester-mobile"
                             size="lg"
                             surface="background"
                             className="w-full"
@@ -704,7 +736,10 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-muted-foreground">
+                        <label
+                          htmlFor="audit-filter-watch-state-mobile"
+                          className="text-xs font-medium text-muted-foreground"
+                        >
                           Watch State
                         </label>
                         <Select
@@ -718,6 +753,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                           }}
                         >
                           <SelectTrigger
+                            id="audit-filter-watch-state-mobile"
                             size="lg"
                             surface="background"
                             className="w-full"
@@ -751,7 +787,10 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-muted-foreground">
+                        <label
+                          htmlFor="audit-filter-whitelist-mobile"
+                          className="text-xs font-medium text-muted-foreground"
+                        >
                           Whitelist Protection
                         </label>
                         <Select
@@ -765,6 +804,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                           }}
                         >
                           <SelectTrigger
+                            id="audit-filter-whitelist-mobile"
                             size="lg"
                             surface="background"
                             className="w-full"
@@ -799,7 +839,11 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               </Drawer>
 
               {isFiltered && (
-                <Button variant="ghost-muted" onClick={handleResetFilters}>
+                <Button
+                  id="audit-filters-reset-mobile"
+                  variant="ghost-muted"
+                  onClick={handleResetFilters}
+                >
                   Reset
                 </Button>
               )}
@@ -812,7 +856,8 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           <div className="flex flex-wrap items-center gap-3">
             <div className="relative w-64">
               <Input
-                ref={searchInputRef}
+                id="audit-search-desktop"
+                ref={desktopSearchInputRef}
                 type="text"
                 placeholder="Search by title..."
                 value={globalFilter ?? ""}
@@ -874,7 +919,11 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                     ?.setFilterValue(!val || val === "all" ? undefined : val)
                 }}
               >
-                <SelectTrigger surface="background" className="min-w-36">
+                <SelectTrigger
+                  id="audit-filter-requester-desktop"
+                  surface="background"
+                  className="min-w-36"
+                >
                   <div className="flex items-center gap-1.5 truncate">
                     <IconUser className="size-3.5 shrink-0 text-muted-foreground" />
                     <SelectValue placeholder="All Requesters">
@@ -909,7 +958,11 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                     ?.setFilterValue(!val || val === "all" ? undefined : val)
                 }}
               >
-                <SelectTrigger surface="background" className="min-w-36">
+                <SelectTrigger
+                  id="audit-filter-watch-state-desktop"
+                  surface="background"
+                  className="min-w-36"
+                >
                   <div className="flex items-center gap-1.5 truncate">
                     <IconPlayerPlay className="size-3.5 shrink-0 text-muted-foreground" />
                     <SelectValue placeholder="All Watch States">
@@ -941,7 +994,11 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                     ?.setFilterValue(!val || val === "all" ? undefined : val)
                 }}
               >
-                <SelectTrigger surface="background" className="min-w-32">
+                <SelectTrigger
+                  id="audit-filter-whitelist-desktop"
+                  surface="background"
+                  className="min-w-32"
+                >
                   <div className="flex items-center gap-1.5 truncate">
                     <IconBookmark className="size-3.5 shrink-0 text-muted-foreground" />
                     <SelectValue placeholder="All Items">
@@ -964,6 +1021,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
 
               {isFiltered && (
                 <Button
+                  id="audit-filters-reset-desktop"
                   variant="ghost-muted"
                   size="xs"
                   onClick={handleResetFilters}
@@ -1010,6 +1068,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               <TooltipTrigger
                 render={
                   <Button
+                    id="audit-refresh-desktop"
                     variant="outline"
                     disabled={isPending || isRefreshing}
                     onClick={handleRefresh}
@@ -1140,14 +1199,21 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
             {formatItemCount(table.getFilteredRowModel().rows.length)})
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="text-muted-foreground">Rows per page:</span>
+            <label htmlFor="audit-page-size" className="text-muted-foreground">
+              Rows per page:
+            </label>
             <Select
               value={String(table.state.pagination.pageSize)}
               onValueChange={(val) => {
                 table.setPageSize(Number(val))
               }}
             >
-              <SelectTrigger size="sm" surface="background" className="w-20">
+              <SelectTrigger
+                id="audit-page-size"
+                size="sm"
+                surface="background"
+                className="w-20"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -1161,6 +1227,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
         </div>
         <div className="flex items-center gap-1.5">
           <Button
+            id="audit-pagination-prev"
             variant="outline"
             size="xs"
             onClick={() => table.previousPage()}
@@ -1169,6 +1236,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
             <IconChevronLeft className="mr-0.5 size-3" /> Previous
           </Button>
           <Button
+            id="audit-pagination-next"
             variant="outline"
             size="xs"
             onClick={() => table.nextPage()}

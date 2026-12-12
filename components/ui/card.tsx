@@ -15,15 +15,11 @@ const cardVariants = cva(
       tone: {
         none: "",
         default: "border-border bg-muted/20 hover:bg-muted/30",
-        success:
-          "border-status-success/20 bg-status-success/5 hover:bg-status-success/10",
-        warning:
-          "border-status-warning/20 bg-status-warning/5 hover:bg-status-warning/10",
-        info: "border-status-info/20 bg-status-info/5 hover:bg-status-info/10",
-        danger:
-          "border-status-danger/20 bg-status-danger/5 hover:bg-status-danger/10",
-        special:
-          "border-status-special/20 bg-status-special/5 hover:bg-status-special/10",
+        success: "border-border bg-status-success/5 hover:bg-status-success/10",
+        warning: "border-border bg-status-warning/5 hover:bg-status-warning/10",
+        info: "border-border bg-status-info/5 hover:bg-status-info/10",
+        danger: "border-border bg-status-danger/5 hover:bg-status-danger/10",
+        special: "border-border bg-status-special/5 hover:bg-status-special/10",
       },
       active: {
         false: "",
@@ -34,37 +30,32 @@ const cardVariants = cva(
       {
         tone: "default",
         active: true,
-        className: "border-border bg-muted/40 ring-1 ring-border",
+        className: "border-border bg-muted/40 ring-1 ring-foreground/20",
       },
       {
         tone: "success",
         active: true,
-        className:
-          "border-status-success/40 bg-status-success/15 ring-1 ring-status-success",
+        className: "border-border bg-status-success/12 ring-1 ring-foreground/20",
       },
       {
         tone: "warning",
         active: true,
-        className:
-          "border-status-warning/40 bg-status-warning/15 ring-1 ring-status-warning",
+        className: "border-border bg-status-warning/12 ring-1 ring-foreground/20",
       },
       {
         tone: "info",
         active: true,
-        className:
-          "border-status-info/40 bg-status-info/15 ring-1 ring-status-info",
+        className: "border-border bg-status-info/12 ring-1 ring-foreground/20",
       },
       {
         tone: "danger",
         active: true,
-        className:
-          "border-status-danger/40 bg-status-danger/15 ring-1 ring-status-danger",
+        className: "border-border bg-status-danger/12 ring-1 ring-foreground/20",
       },
       {
         tone: "special",
         active: true,
-        className:
-          "border-status-special/40 bg-status-special/15 ring-1 ring-status-special",
+        className: "border-border bg-status-special/12 ring-1 ring-foreground/20",
       },
     ],
     defaultVariants: {

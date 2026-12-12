@@ -3,12 +3,26 @@
 import * as React from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { IconLayoutGrid, IconListCheck } from "@tabler/icons-react"
+import {
+  IconLayoutGrid,
+  IconListCheck,
+  IconMoon,
+  IconSun,
+} from "@tabler/icons-react"
+import { useTheme } from "next-themes"
 import { Logo } from "@/components/logo"
+import { Button } from "@/components/ui/button"
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip"
 import { cn } from "@/lib/utils"
 
 export function NavHeader() {
   const pathname = usePathname()
+  const { resolvedTheme, setTheme } = useTheme()
   const isMatrix = pathname === "/matrix"
   const isQueue = pathname === "/"
 
@@ -43,6 +57,7 @@ export function NavHeader() {
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link
+          id="nav-brand-link"
           href="/"
           className="flex min-w-0 items-center gap-2.5 transition-opacity select-none [-webkit-touch-callout:none] hover:opacity-90 sm:gap-3"
         >
@@ -62,7 +77,9 @@ export function NavHeader() {
           className="flex shrink-0 items-center gap-1.5 sm:gap-2"
         >
           <Link
+            id="nav-audit-queue"
             href="/"
+            aria-current={isQueue ? "page" : undefined}
             className={cn(
               "flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium transition-colors select-none [-webkit-touch-callout:none] active:scale-[0.97]",
               isQueue
@@ -74,7 +91,9 @@ export function NavHeader() {
             Audit Queue
           </Link>
           <Link
+            id="nav-watch-matrix"
             href="/matrix"
+            aria-current={isMatrix ? "page" : undefined}
             className={cn(
               "flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium transition-colors select-none [-webkit-touch-callout:none] active:scale-[0.97]",
               isMatrix
@@ -85,6 +104,28 @@ export function NavHeader() {
             <IconLayoutGrid className="size-3.5" />
             Watch Matrix
           </Link>
+          <TooltipProvider>
+            <Tooltip>
+              <TooltipTrigger
+                render={
+                  <Button
+                    id="nav-theme-toggle"
+                    type="button"
+                    variant="outline"
+                    size="icon-sm"
+                    aria-label="Toggle theme"
+                    onClick={() =>
+                      setTheme(resolvedTheme === "dark" ? "light" : "dark")
+                    }
+                  >
+                    <IconMoon className="size-3.5 dark:hidden" />
+                    <IconSun className="hidden size-3.5 dark:block" />
+                  </Button>
+                }
+              />
+              <TooltipContent side="bottom">Toggle theme (D)</TooltipContent>
+            </Tooltip>
+          </TooltipProvider>
         </nav>
       </div>
     </header>
