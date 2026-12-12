@@ -118,7 +118,7 @@
   --status-warning: oklch(0.828 0.189 84.429);
   --status-info: oklch(0.746 0.16 232.661);
   --status-danger: oklch(0.712 0.194 13.428);
-  --status-special: oklch(0.714 0.203 305.504);
+  --status-special: oklch(0.76 0.14 200);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.542 0.034 322.5);

@@ -200,10 +200,29 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
   const [deleteCandidate, setDeleteCandidate] =
     React.useState<DeleteTarget | null>(null)
   const [isPending, startTransition] = React.useTransition()
-  const searchInputRef = React.useRef<HTMLInputElement>(null)
+  const mobileSearchInputRef = React.useRef<HTMLInputElement>(null)
+  const desktopSearchInputRef = React.useRef<HTMLInputElement>(null)
+  const visibleSearchInputRef = React.useMemo<
+    React.RefObject<HTMLInputElement | null>
+  >(
+    () => ({
+      get current() {
+        const mobile = mobileSearchInputRef.current
+        if (mobile && mobile.offsetParent !== null) {
+          return mobile
+        }
+        const desktop = desktopSearchInputRef.current
+        if (desktop && desktop.offsetParent !== null) {
+          return desktop
+        }
+        return desktop ?? mobile
+      },
+    }),
+    []
+  )
   const { isRefreshing, handleRefresh } = useAuditRefresh(startTransition)
 
-  useTableShortcuts(searchInputRef, handleRefresh)
+  useTableShortcuts(visibleSearchInputRef, handleRefresh)
 
   // Reconcile user columns from current data
   const userColumns = React.useMemo(() => deriveMatrixUsers(data), [data])
@@ -347,7 +366,8 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
           <div className="flex items-center gap-2">
             <div className="relative min-w-0 flex-1">
               <Input
-                ref={searchInputRef}
+                id="matrix-search-mobile"
+                ref={mobileSearchInputRef}
                 type="text"
                 placeholder="Search by title..."
                 value={search}
@@ -378,6 +398,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
             </div>
 
             <Button
+              id="matrix-refresh-mobile"
               variant="outline"
               className="shrink-0"
               disabled={isPending || isRefreshing}
@@ -422,7 +443,10 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
               <Drawer showSwipeHandle>
                 <DrawerTrigger
                   render={
-                    <Button variant={isFiltered ? "default" : "outline"}>
+                    <Button
+                      id="matrix-filters-trigger"
+                      variant={isFiltered ? "default" : "outline"}
+                    >
                       <IconFilter className="size-3.5" />
                       <span>Filters</span>
                       {activeFilterCount > 0 && (
@@ -446,7 +470,10 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
 
                     <div className="space-y-3.5">
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-muted-foreground">
+                        <label
+                          htmlFor="matrix-requester-filter-mobile"
+                          className="text-xs font-medium text-muted-foreground"
+                        >
                           Requester
                         </label>
                         <Select
@@ -459,6 +486,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                           }}
                         >
                           <SelectTrigger
+                            id="matrix-requester-filter-mobile"
                             size="lg"
                             surface="background"
                             className="w-full"
@@ -493,7 +521,10 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                       </div>
 
                       <div className="space-y-1.5">
-                        <label className="text-xs font-medium text-muted-foreground">
+                        <label
+                          htmlFor="matrix-status-filter-mobile"
+                          className="text-xs font-medium text-muted-foreground"
+                        >
                           Retention Status
                         </label>
                         <Select
@@ -514,6 +545,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                           }}
                         >
                           <SelectTrigger
+                            id="matrix-status-filter-mobile"
                             size="lg"
                             surface="background"
                             className="w-full"
@@ -555,7 +587,11 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
               </Drawer>
 
               {isFiltered && (
-                <Button variant="ghost-muted" onClick={handleReset}>
+                <Button
+                  id="matrix-reset-mobile"
+                  variant="ghost-muted"
+                  onClick={handleReset}
+                >
                   Reset
                 </Button>
               )}
@@ -569,7 +605,8 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
             {/* Title search */}
             <div className="relative w-64">
               <Input
-                ref={searchInputRef}
+                id="matrix-search-desktop"
+                ref={desktopSearchInputRef}
                 type="text"
                 placeholder="Search by title..."
                 value={search}
@@ -637,7 +674,11 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                   }
                 }}
               >
-                <SelectTrigger surface="background" className="min-w-36">
+                <SelectTrigger
+                  id="matrix-requester-filter-desktop"
+                  surface="background"
+                  className="min-w-36"
+                >
                   <div className="flex items-center gap-1.5 truncate">
                     <IconUser className="size-3.5 shrink-0 text-muted-foreground" />
                     <SelectValue placeholder="All Requesters">
@@ -677,7 +718,11 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                   }
                 }}
               >
-                <SelectTrigger surface="background" className="min-w-32">
+                <SelectTrigger
+                  id="matrix-status-filter-desktop"
+                  surface="background"
+                  className="min-w-32"
+                >
                   <div className="flex items-center gap-1.5 truncate">
                     <IconAlertTriangle className="size-3.5 shrink-0 text-muted-foreground" />
                     <SelectValue placeholder="All Statuses">
@@ -709,7 +754,11 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
 
               {/* Reset Button */}
               {isFiltered && (
-                <Button variant="ghost-muted" onClick={handleReset}>
+                <Button
+                  id="matrix-reset-desktop"
+                  variant="ghost-muted"
+                  onClick={handleReset}
+                >
                   <IconRefresh className="mr-1 size-3.5" />
                   Reset
                 </Button>
@@ -726,6 +775,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
               <TooltipTrigger
                 render={
                   <Button
+                    id="matrix-refresh-desktop"
                     variant="outline"
                     disabled={isPending || isRefreshing}
                     onClick={handleRefresh}
@@ -1047,7 +1097,12 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                 }
               }}
             >
-              <SelectTrigger size="sm" surface="background" className="w-16">
+              <SelectTrigger
+                id="matrix-page-size-select"
+                size="sm"
+                surface="background"
+                className="w-16"
+              >
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -1060,6 +1115,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
           </div>
           <div className="flex items-center gap-1.5">
             <Button
+              id="matrix-prev-page"
               variant="outline"
               size="xs"
               onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
@@ -1068,6 +1124,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
               <IconChevronLeft className="mr-0.5 size-3" /> Previous
             </Button>
             <Button
+              id="matrix-next-page"
               variant="outline"
               size="xs"
               onClick={() =>
