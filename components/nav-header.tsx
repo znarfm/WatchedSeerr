@@ -60,7 +60,7 @@ export function NavHeader() {
       ref={headerRef}
       onFocus={() => setIsVisible(true)}
       className={cn(
-        "sticky top-0 z-40 border-b border-border bg-background/95 px-3 pt-[calc(0.5rem+env(safe-area-inset-top,0px))] pb-2 backdrop-blur transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] sm:px-6 sm:pt-[calc(0.75rem+env(safe-area-inset-top,0px))] sm:pb-3",
+        "sticky top-0 z-40 border-b border-border bg-background/95 px-3 pt-safe-top pb-2 backdrop-blur transition-transform duration-200 ease-snappy sm:px-6 sm:pt-safe-top-sm sm:pb-3",
         isVisible ? "translate-y-0" : "-translate-y-full"
       )}
     >
@@ -68,7 +68,7 @@ export function NavHeader() {
         <Link
           id="nav-brand-link"
           href="/"
-          className="flex min-w-0 items-center gap-2.5 transition-opacity select-none [-webkit-touch-callout:none] hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:gap-3"
+          className="flex min-w-0 items-center gap-2.5 transition-opacity select-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:gap-3"
         >
           <Logo />
           <span className="truncate font-title text-xs font-semibold tracking-tight uppercase sm:text-sm">
@@ -85,7 +85,7 @@ export function NavHeader() {
             href="/"
             aria-current={isQueue ? "page" : undefined}
             className={cn(
-              "flex h-8 items-center gap-1.5 px-2.5 text-xs font-medium transition-colors select-none [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-[0.97] sm:h-7",
+              "flex h-8 items-center gap-1.5 px-2.5 text-xs font-medium transition-colors select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-97 sm:h-7",
               isQueue
                 ? "border border-primary bg-primary/10 text-primary"
                 : "border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -99,7 +99,7 @@ export function NavHeader() {
             href="/matrix"
             aria-current={isMatrix ? "page" : undefined}
             className={cn(
-              "flex h-8 items-center gap-1.5 px-2.5 text-xs font-medium transition-colors select-none [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-[0.97] sm:h-7",
+              "flex h-8 items-center gap-1.5 px-2.5 text-xs font-medium transition-colors select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-97 sm:h-7",
               isMatrix
                 ? "border border-primary bg-primary/10 text-primary"
                 : "border border-border text-muted-foreground hover:bg-muted hover:text-foreground"

@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { useSafeRouter } from "@/lib/hooks/use-safe-router"
 import {
   flexRender,
   useTable,
@@ -149,7 +148,6 @@ interface DataTableProps {
 
 export function DataTable({ initialData, disableDelete }: DataTableProps) {
   const effectiveDisableDelete = disableDelete ?? isDeleteDisabled()
-  const router = useSafeRouter()
 
   const [data, setData] = React.useState<AuditMediaItem[]>(initialData)
   const [prevInitialData, setPrevInitialData] = React.useState(initialData)
