@@ -190,7 +190,11 @@ export function formatItemCount(count: number): string {
 export function buildPosterProxyUrl(
   item: Pick<
     AuditMediaItem,
-    "jellyfinItemId" | "jellyfinImageTag" | "posterPath" | "tmdbId" | "mediaType"
+    | "jellyfinItemId"
+    | "jellyfinImageTag"
+    | "posterPath"
+    | "tmdbId"
+    | "mediaType"
   >,
   width?: number
 ): string | null {

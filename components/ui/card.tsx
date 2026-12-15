@@ -35,12 +35,14 @@ const cardVariants = cva(
       {
         tone: "success",
         active: true,
-        className: "border-border bg-status-success/12 ring-1 ring-foreground/20",
+        className:
+          "border-border bg-status-success/12 ring-1 ring-foreground/20",
       },
       {
         tone: "warning",
         active: true,
-        className: "border-border bg-status-warning/12 ring-1 ring-foreground/20",
+        className:
+          "border-border bg-status-warning/12 ring-1 ring-foreground/20",
       },
       {
         tone: "info",
@@ -50,12 +52,14 @@ const cardVariants = cva(
       {
         tone: "danger",
         active: true,
-        className: "border-border bg-status-danger/12 ring-1 ring-foreground/20",
+        className:
+          "border-border bg-status-danger/12 ring-1 ring-foreground/20",
       },
       {
         tone: "special",
         active: true,
-        className: "border-border bg-status-special/12 ring-1 ring-foreground/20",
+        className:
+          "border-border bg-status-special/12 ring-1 ring-foreground/20",
       },
     ],
     defaultVariants: {
