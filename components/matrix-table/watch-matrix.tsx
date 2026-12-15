@@ -52,7 +52,6 @@ import {
 import {
   Drawer,
   DrawerContent,
-  DrawerDescription,
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
@@ -369,7 +368,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                 id="matrix-search-mobile"
                 ref={mobileSearchInputRef}
                 type="text"
-                placeholder="Search by title..."
+                placeholder="Search"
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value)
@@ -458,129 +457,120 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                   }
                 />
                 <DrawerContent>
-                  <div className="p-5 pt-2">
-                    <div className="mb-4 text-left">
-                      <DrawerHeader>
-                        <DrawerTitle>Filter Watch Matrix</DrawerTitle>
-                        <DrawerDescription>
-                          Narrow down media by requester or retention status.
-                        </DrawerDescription>
-                      </DrawerHeader>
+                  <DrawerHeader className="mb-2 text-left">
+                    <DrawerTitle>Filter Watch Matrix</DrawerTitle>
+                  </DrawerHeader>
+
+                  <div className="space-y-3.5 px-4 pb-4">
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="matrix-requester-filter-mobile"
+                        className="text-xs font-medium text-muted-foreground"
+                      >
+                        Requester
+                      </label>
+                      <Select
+                        value={requesterFilter}
+                        onValueChange={(val) => {
+                          if (val) {
+                            setRequesterFilter(val)
+                            setPageIndex(0)
+                          }
+                        }}
+                      >
+                        <SelectTrigger
+                          id="matrix-requester-filter-mobile"
+                          size="lg"
+                          surface="background"
+                          className="w-full"
+                        >
+                          <div className="flex items-center gap-1.5 truncate">
+                            <IconUser className="size-3.5 shrink-0 text-muted-foreground" />
+                            <SelectValue placeholder="All Requesters">
+                              {(val: string | null) =>
+                                val === "all" || !val
+                                  ? "All Requesters"
+                                  : val === "unrequested"
+                                    ? "Unrequested"
+                                    : val
+                              }
+                            </SelectValue>
+                          </div>
+                        </SelectTrigger>
+                        <SelectContent alignItemWithTrigger={false}>
+                          <SelectItem value="all">All Requesters</SelectItem>
+                          {hasUnrequested && (
+                            <SelectItem value="unrequested">
+                              Unrequested
+                            </SelectItem>
+                          )}
+                          {uniqueRequesters.map((u) => (
+                            <SelectItem key={u} value={u}>
+                              {u}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
 
-                    <div className="space-y-3.5">
-                      <div className="space-y-1.5">
-                        <label
-                          htmlFor="matrix-requester-filter-mobile"
-                          className="text-xs font-medium text-muted-foreground"
-                        >
-                          Requester
-                        </label>
-                        <Select
-                          value={requesterFilter}
-                          onValueChange={(val) => {
-                            if (val) {
-                              setRequesterFilter(val)
-                              setPageIndex(0)
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="matrix-status-filter-mobile"
+                        className="text-xs font-medium text-muted-foreground"
+                      >
+                        Retention Status
+                      </label>
+                      <Select
+                        value={statusFilter}
+                        onValueChange={(val) => {
+                          if (val) {
+                            if (
+                              val === "empty" &&
+                              mediaTypeFilter === "movie"
+                            ) {
+                              setMediaTypeFilter("all")
                             }
-                          }}
+                            setStatusFilter(
+                              val as "all" | ConflictStatus | "empty"
+                            )
+                            setPageIndex(0)
+                          }
+                        }}
+                      >
+                        <SelectTrigger
+                          id="matrix-status-filter-mobile"
+                          size="lg"
+                          surface="background"
+                          className="w-full"
                         >
-                          <SelectTrigger
-                            id="matrix-requester-filter-mobile"
-                            size="lg"
-                            surface="background"
-                            className="w-full"
-                          >
-                            <div className="flex items-center gap-1.5 truncate">
-                              <IconUser className="size-3.5 shrink-0 text-muted-foreground" />
-                              <SelectValue placeholder="All Requesters">
-                                {(val: string | null) =>
-                                  val === "all" || !val
-                                    ? "All Requesters"
-                                    : val === "unrequested"
-                                      ? "Unrequested"
-                                      : val
-                                }
-                              </SelectValue>
-                            </div>
-                          </SelectTrigger>
-                          <SelectContent alignItemWithTrigger={false}>
-                            <SelectItem value="all">All Requesters</SelectItem>
-                            {hasUnrequested && (
-                              <SelectItem value="unrequested">
-                                Unrequested
-                              </SelectItem>
-                            )}
-                            {uniqueRequesters.map((u) => (
-                              <SelectItem key={u} value={u}>
-                                {u}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <label
-                          htmlFor="matrix-status-filter-mobile"
-                          className="text-xs font-medium text-muted-foreground"
-                        >
-                          Retention Status
-                        </label>
-                        <Select
-                          value={statusFilter}
-                          onValueChange={(val) => {
-                            if (val) {
-                              if (
-                                val === "empty" &&
-                                mediaTypeFilter === "movie"
-                              ) {
-                                setMediaTypeFilter("all")
+                          <div className="flex items-center gap-1.5 truncate">
+                            <IconAlertTriangle className="size-3.5 shrink-0 text-muted-foreground" />
+                            <SelectValue placeholder="All Statuses">
+                              {(val: string | null) =>
+                                val === "all" || !val
+                                  ? "All Statuses"
+                                  : val === "empty"
+                                    ? "Empty Series"
+                                    : val === "safe"
+                                      ? "Safe"
+                                      : val === "new"
+                                        ? "New"
+                                        : val === "conflict"
+                                          ? "Conflict"
+                                          : "Ghost"
                               }
-                              setStatusFilter(
-                                val as "all" | ConflictStatus | "empty"
-                              )
-                              setPageIndex(0)
-                            }
-                          }}
-                        >
-                          <SelectTrigger
-                            id="matrix-status-filter-mobile"
-                            size="lg"
-                            surface="background"
-                            className="w-full"
-                          >
-                            <div className="flex items-center gap-1.5 truncate">
-                              <IconAlertTriangle className="size-3.5 shrink-0 text-muted-foreground" />
-                              <SelectValue placeholder="All Statuses">
-                                {(val: string | null) =>
-                                  val === "all" || !val
-                                    ? "All Statuses"
-                                    : val === "empty"
-                                      ? "Empty Series"
-                                      : val === "safe"
-                                        ? "Safe"
-                                        : val === "new"
-                                          ? "New"
-                                          : val === "conflict"
-                                            ? "Conflict"
-                                            : "Ghost"
-                                }
-                              </SelectValue>
-                            </div>
-                          </SelectTrigger>
-                          <SelectContent alignItemWithTrigger={false}>
-                            <SelectItem value="all">All Statuses</SelectItem>
-                            <SelectItem value="safe">Safe</SelectItem>
-                            <SelectItem value="new">New</SelectItem>
-                            <SelectItem value="conflict">Conflict</SelectItem>
-                            <SelectItem value="ghost">Ghost</SelectItem>
-                            <SelectItem value="empty">
-                              Empty Series (0 B)
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
+                            </SelectValue>
+                          </div>
+                        </SelectTrigger>
+                        <SelectContent alignItemWithTrigger={false}>
+                          <SelectItem value="all">All Statuses</SelectItem>
+                          <SelectItem value="safe">Safe</SelectItem>
+                          <SelectItem value="new">New</SelectItem>
+                          <SelectItem value="conflict">Conflict</SelectItem>
+                          <SelectItem value="ghost">Ghost</SelectItem>
+                          <SelectItem value="empty">Empty Series</SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
                 </DrawerContent>
@@ -608,7 +598,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                 id="matrix-search-desktop"
                 ref={desktopSearchInputRef}
                 type="text"
-                placeholder="Search by title..."
+                placeholder="Search"
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value)
@@ -748,7 +738,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                   <SelectItem value="new">New</SelectItem>
                   <SelectItem value="conflict">Conflict</SelectItem>
                   <SelectItem value="ghost">Ghost</SelectItem>
-                  <SelectItem value="empty">Empty Series (0 B)</SelectItem>
+                  <SelectItem value="empty">Empty Series</SelectItem>
                 </SelectContent>
               </Select>
 
@@ -818,8 +808,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                 className="w-36 max-w-45 min-w-35 sm:w-auto sm:max-w-none sm:min-w-65"
               >
                 <div className="flex items-center justify-between gap-1.5">
-                  <span className="hidden sm:inline">Requested Media</span>
-                  <span className="sm:hidden">Media</span>
+                  <span>Media</span>
                   {sortField === "title" ? (
                     sortDir === "asc" ? (
                       <IconArrowUp className="size-3.5 shrink-0 text-primary" />
@@ -853,7 +842,10 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                       </AvatarFallback>
                     </Avatar>
                     <div className="flex items-center gap-1">
-                      <span className="max-w-22.5 truncate" title={col.username}>
+                      <span
+                        className="max-w-22.5 truncate"
+                        title={col.username}
+                      >
                         {col.username}
                       </span>
                       {sortField === col.key ? (
@@ -866,9 +858,6 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                         <IconArrowsSort className="size-3 shrink-0 opacity-40" />
                       )}
                     </div>
-                    <span className="font-mono text-3xs lowercase opacity-75">
-                      {col.requestedCount} req • {col.watchedCount} watched
-                    </span>
                   </div>
                 </TableHead>
               ))}
@@ -910,7 +899,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
             ) : paginatedItems.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={1 + userColumns.length} padding="empty">
-                  No matching media items found.
+                  No matching media.
                 </TableCell>
               </TableRow>
             ) : (
@@ -958,17 +947,6 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                               <span className="hidden text-2xs text-muted-foreground sm:inline">
                                 ({item.year})
                               </span>
-                            )}
-                          </div>
-                          <div className="mt-0.5 flex flex-wrap items-center gap-1 text-3xs text-muted-foreground uppercase">
-                            <span>{item.mediaType}</span>
-                            {item.requester.username && (
-                              <>
-                                <span className="hidden sm:inline">•</span>
-                                <span className="hidden sm:inline">
-                                  Req: {item.requester.username}
-                                </span>
-                              </>
                             )}
                           </div>
                           <div className="mt-1 flex flex-wrap items-center gap-1">
@@ -1045,8 +1023,10 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                                   </span>
                                 )}
                               </div>
-                              <span className="text-3xs tracking-tighter uppercase opacity-70">
-                                {status === "in_progress" ? "in-prog" : status}
+                              <span className="sr-only">
+                                {status === "in_progress"
+                                  ? "in progress"
+                                  : status}
                               </span>
                             </TooltipTrigger>
                             <TooltipContent>
@@ -1086,33 +1066,31 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
           {formatItemCount(filteredAndSortedItems.length)})
         </div>
         <div className="flex items-center gap-4">
-          <div className="flex items-center gap-1.5">
-            <span>Rows per page:</span>
-            <Select
-              value={String(pageSize)}
-              onValueChange={(val) => {
-                if (val) {
-                  setPageSize(Number(val))
-                  setPageIndex(0)
-                }
-              }}
+          <Select
+            value={String(pageSize)}
+            onValueChange={(val) => {
+              if (val) {
+                setPageSize(Number(val))
+                setPageIndex(0)
+              }
+            }}
+          >
+            <SelectTrigger
+              id="matrix-page-size-select"
+              size="sm"
+              surface="background"
+              aria-label="Rows per page"
+              className="w-24"
             >
-              <SelectTrigger
-                id="matrix-page-size-select"
-                size="sm"
-                surface="background"
-                className="w-16"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="10">10</SelectItem>
-                <SelectItem value="25">25</SelectItem>
-                <SelectItem value="50">50</SelectItem>
-                <SelectItem value="100">100</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="10">10 / page</SelectItem>
+              <SelectItem value="25">25 / page</SelectItem>
+              <SelectItem value="50">50 / page</SelectItem>
+              <SelectItem value="100">100 / page</SelectItem>
+            </SelectContent>
+          </Select>
           <div className="flex items-center gap-1.5">
             <Button
               id="matrix-prev-page"

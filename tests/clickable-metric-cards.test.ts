@@ -464,8 +464,8 @@ describe("Clickable Metric Cards & Table UX Seam", () => {
 
     // Pagination rows-per-page selector
     assert.ok(
-      html.includes("Rows per page:"),
-      "Pagination footer includes rows-per-page label"
+      html.includes('aria-label="Rows per page"'),
+      "Pagination footer labels rows-per-page selector accessibly"
     )
 
     // 6th metric card: Empty Series

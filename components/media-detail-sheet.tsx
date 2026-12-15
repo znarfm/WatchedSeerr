@@ -31,7 +31,7 @@ import {
   getSeriesEpisodesAction,
 } from "@/lib/actions"
 import type { AuditMediaItem, MediaExternalLinks } from "@/types"
-import { IconExternalLink } from "@tabler/icons-react"
+import { IconClock, IconExternalLink } from "@tabler/icons-react"
 import {
   buildPosterProxyUrl,
   cn,
@@ -369,27 +369,22 @@ export function MediaDetailSheetBody({
         {/* Retention Status Banner */}
         <div className={cn("border p-3 text-xs", statusBannerClass)}>
           <span className="mb-1 block font-semibold tracking-wider uppercase">
-            {selectedItem.conflictStatus} Status
+            {selectedItem.conflictStatus}
           </span>
           {selectedItem.conflictReason}
         </div>
 
-        {/* Synopsis Overview */}
+        {/* Synopsis */}
         {selectedItem.overview && (
-          <div className="space-y-1">
-            <h4 className="text-2xs font-semibold tracking-wider text-muted-foreground uppercase">
-              Overview
-            </h4>
-            <p className="border border-border bg-muted/20 p-2.5 text-xs leading-relaxed text-foreground/90">
-              {selectedItem.overview}
-            </p>
-          </div>
+          <p className="border border-border bg-muted/20 p-2.5 text-xs leading-relaxed text-foreground/90">
+            {selectedItem.overview}
+          </p>
         )}
 
-        {/* Household Playback Breakdown */}
+        {/* Playback */}
         <div>
           <h4 className="mb-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-            Household Playback Breakdown
+            Playback
           </h4>
           <div className="space-y-3">
             {selectedItem.requester.username ? (
@@ -418,10 +413,16 @@ export function MediaDetailSheetBody({
                     value={selectedItem.requesterState.progressPercent}
                     className="h-1.5"
                   />
-                  <div className="flex justify-between text-2xs text-muted-foreground">
-                    <span>Status: {selectedItem.requesterState.status}</span>
-                    <span>
-                      Last played:{" "}
+                  <div className="flex items-center justify-between gap-2 text-2xs text-muted-foreground">
+                    <span className="capitalize">
+                      {selectedItem.requesterState.status.replace("_", " ")}
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <IconClock
+                        className="size-3 shrink-0"
+                        aria-hidden="true"
+                      />
+                      <span className="sr-only">Last played: </span>
                       {requesterLastPlayedDate
                         ? new Date(requesterLastPlayedDate).toLocaleDateString()
                         : "Never"}
@@ -458,10 +459,16 @@ export function MediaDetailSheetBody({
                       </span>
                     </div>
                     <Progress value={user.progressPercent} className="h-1.5" />
-                    <div className="flex justify-between text-2xs text-muted-foreground">
-                      <span>Status: {user.status}</span>
-                      <span>
-                        Last played:{" "}
+                    <div className="flex items-center justify-between gap-2 text-2xs text-muted-foreground">
+                      <span className="capitalize">
+                        {user.status.replace("_", " ")}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <IconClock
+                          className="size-3 shrink-0"
+                          aria-hidden="true"
+                        />
+                        <span className="sr-only">Last played: </span>
                         {userLastPlayed
                           ? new Date(userLastPlayed).toLocaleDateString()
                           : "Never"}

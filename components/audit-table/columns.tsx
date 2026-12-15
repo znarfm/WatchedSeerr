@@ -254,20 +254,15 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
               </div>
             )
           })()}
-          <div className="flex min-w-0 flex-col">
+          <div className="flex min-w-0 items-center gap-1.5">
             <span className="truncate font-medium text-foreground">
               {item.title}
             </span>
-            <div className="flex items-center gap-1.5 text-2xs text-muted-foreground">
-              {item.year && <span>{item.year}</span>}
-              <span>•</span>
-              <span className="uppercase">{item.mediaType}</span>
-              {item.isWhitelisted && (
-                <span className="font-semibold text-status-warning">
-                  • Whitelisted
-                </span>
-              )}
-            </div>
+            {item.year && (
+              <span className="shrink-0 font-mono text-2xs text-muted-foreground">
+                {item.year}
+              </span>
+            )}
           </div>
         </div>
       )
@@ -316,9 +311,7 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
     id: "progress",
     accessorFn: (row) => row.requesterState.progressPercent,
     meta: { className: "w-44" },
-    header: ({ column }) => (
-      <SortHeader column={column} title="Requester Progress" />
-    ),
+    header: ({ column }) => <SortHeader column={column} title="Progress" />,
     filterFn: (row, _id, filterValue) => {
       if (!filterValue || filterValue === "all") return true
       return row.original.requesterState.status === filterValue
@@ -453,9 +446,7 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
     id: "status",
     accessorKey: "conflictStatus",
     meta: { className: "w-28 whitespace-nowrap" },
-    header: ({ column }) => (
-      <SortHeader column={column} title="Retention Status" />
-    ),
+    header: ({ column }) => <SortHeader column={column} title="Status" />,
     cell: ({ row }) => {
       if (isEmptySeries(row.original)) {
         return (

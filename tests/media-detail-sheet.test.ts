@@ -213,17 +213,14 @@ describe("MediaDetailSheet Seam", () => {
 
     it("renders retention status banner for safe, new, conflict, and ghost", () => {
       const safeHtml = renderBody({ selectedItem: mockMovie })
-      assert.ok(safeHtml.includes("safe Status"), "Renders safe Status")
+      assert.ok(safeHtml.includes(">safe<"), "Renders safe status")
       assert.ok(
         safeHtml.includes("text-status-success"),
         "Success text for safe"
       )
 
       const conflictHtml = renderBody({ selectedItem: mockTvSeries })
-      assert.ok(
-        conflictHtml.includes("conflict Status"),
-        "Renders conflict Status"
-      )
+      assert.ok(conflictHtml.includes(">conflict<"), "Renders conflict status")
       assert.ok(
         conflictHtml.includes("text-status-warning"),
         "Warning text for conflict"
@@ -236,7 +233,7 @@ describe("MediaDetailSheet Seam", () => {
           conflictReason: "Newly added",
         },
       })
-      assert.ok(newHtml.includes("new Status"), "Renders new Status")
+      assert.ok(newHtml.includes(">new<"), "Renders new status")
       assert.ok(newHtml.includes("bg-status-info/10"), "Info styling for new")
 
       const ghostHtml = renderBody({
@@ -246,34 +243,34 @@ describe("MediaDetailSheet Seam", () => {
           conflictReason: "No media file found",
         },
       })
-      assert.ok(ghostHtml.includes("ghost Status"), "Renders ghost Status")
+      assert.ok(ghostHtml.includes(">ghost<"), "Renders ghost status")
       assert.ok(
         ghostHtml.includes("text-status-danger"),
         "Danger styling for ghost"
       )
     })
 
-    it("renders overview when present and omits when absent", () => {
+    it("renders synopsis when present and omits when absent", () => {
       const withOverview = renderBody({ selectedItem: mockMovie })
-      assert.ok(withOverview.includes("Overview"), "Includes Overview header")
+      assert.ok(
+        !withOverview.includes(">Overview<"),
+        "Omits redundant Overview label"
+      )
       assert.ok(
         withOverview.includes("A thief who steals corporate secrets"),
-        "Includes overview text"
+        "Includes synopsis text"
       )
 
       const withoutOverview = renderBody({ selectedItem: mockTvSeries })
       assert.ok(
-        !withoutOverview.includes("Overview"),
-        "Omits Overview header when empty"
+        !withoutOverview.includes("A thief who steals corporate secrets"),
+        "Omits synopsis when empty"
       )
     })
 
     it("renders household playback breakdown and selectively renders AvatarImage only when URL is truthy", () => {
       const html = renderBody({ selectedItem: mockMovie })
-      assert.ok(
-        html.includes("Household Playback Breakdown"),
-        "Household header present"
-      )
+      assert.ok(html.includes(">Playback<"), "Playback heading present")
       assert.ok(
         html.includes("ring-primary/40"),
         "Requester card has primary border highlight"
@@ -422,7 +419,7 @@ describe("MediaDetailSheet Seam", () => {
 
       const parentHtml = renderBody({ selectedItem: seriesWithEpisodes })
       assert.ok(
-        !parentHtml.includes("Last played: Never"),
+        !parentHtml.includes("Never"),
         "Parent entry does NOT show Never when subitems have playback"
       )
       assert.ok(

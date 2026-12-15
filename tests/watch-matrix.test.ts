@@ -279,7 +279,7 @@ describe("Watch Matrix Unit Seams", () => {
     assert.ok(html.includes("Whitelisted"))
     assert.ok(html.includes("Safe"))
     assert.ok(html.includes("Fresh Show"))
-    assert.ok(html.includes("Req: Alice"))
+    assert.ok(!html.includes("Req: Alice"), "Omits secondary requester label")
     // Status 'new' badge
     assert.ok(
       html.includes("border-status-info/30"),
@@ -290,8 +290,8 @@ describe("Watch Matrix Unit Seams", () => {
       "Status badge contains text-status-info"
     )
     assert.ok(html.includes("New"), "Status cell renders 'New' badge text")
-    // User column stats
-    assert.ok(html.includes("1 req • 1 watched"))
+    // User column stats are no longer rendered as secondary labels
+    assert.ok(!html.includes("1 req • 1 watched"))
     // REQ badge on user cell
     assert.ok(html.includes("REQ"))
     // Keyboard shortcut hints rendered
@@ -304,9 +304,9 @@ describe("Watch Matrix Unit Seams", () => {
     assert.ok(html.includes("Refresh"), "Toolbar contains Refresh button")
     // Pagination footer
     assert.ok(html.includes("Page 1 of 1"))
-    assert.ok(html.includes("Rows per page:"))
+    assert.ok(html.includes('aria-label="Rows per page"'))
     // Toolbar search & filters
-    assert.ok(html.includes("Search by title..."))
+    assert.ok(html.includes('placeholder="Search"'))
     assert.ok(html.includes("All Requesters"))
     assert.ok(html.includes("All Statuses"))
     // Sticky media column class

@@ -62,14 +62,9 @@ export function NavHeader() {
           className="flex min-w-0 items-center gap-2.5 transition-opacity select-none [-webkit-touch-callout:none] hover:opacity-90 sm:gap-3"
         >
           <Logo />
-          <div className="min-w-0">
-            <span className="block truncate font-title text-xs font-semibold tracking-tight uppercase sm:text-sm">
-              WatchedSeerr
-            </span>
-            <p className="hidden text-2xs text-muted-foreground sm:block">
-              Media retention &amp; lifecycle auditor
-            </p>
-          </div>
+          <span className="truncate font-title text-xs font-semibold tracking-tight uppercase sm:text-sm">
+            WatchedSeerr
+          </span>
         </Link>
 
         <nav
