@@ -24,10 +24,7 @@ export default async function Page() {
       <h1 className="sr-only">Audit Queue</h1>
       {errorMessage ? (
         <div className="space-y-2 border border-destructive/50 bg-destructive/10 p-4 text-xs text-destructive">
-          <div className="font-semibold tracking-wider uppercase">
-            Connection Notice
-          </div>
-          <p>{errorMessage}</p>
+          <p className="font-medium">{errorMessage}</p>
           <p className="text-muted-foreground">
             Configure your{" "}
             <code className="font-mono text-foreground">.env.local</code> with

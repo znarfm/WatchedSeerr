@@ -78,7 +78,6 @@ import {
 import {
   Drawer,
   DrawerContent,
-  DrawerDescription,
   DrawerHeader,
   DrawerTitle,
   DrawerTrigger,
@@ -189,7 +188,9 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
 
   const mobileSearchInputRef = React.useRef<HTMLInputElement>(null)
   const desktopSearchInputRef = React.useRef<HTMLInputElement>(null)
-  const searchInputRef = React.useMemo<React.RefObject<HTMLInputElement | null>>(
+  const searchInputRef = React.useMemo<
+    React.RefObject<HTMLInputElement | null>
+  >(
     () => ({
       get current() {
         const desktop = desktopSearchInputRef.current
@@ -252,7 +253,6 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
         try {
           toast.add({
             title: "Whitelist Update Failed",
-            description: "Failed to update whitelist",
             type: "error",
           })
         } catch {}
@@ -420,7 +420,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           type="button"
           aria-pressed={currentStatusFilter === "all"}
           onClick={() => handleCardClick("all")}
-          className="w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         >
           <Card
             variant="stat"
@@ -446,7 +446,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           type="button"
           aria-pressed={currentStatusFilter === "safe"}
           onClick={() => handleCardClick("safe")}
-          className="w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         >
           <Card
             variant="stat"
@@ -472,7 +472,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           type="button"
           aria-pressed={currentStatusFilter === "new"}
           onClick={() => handleCardClick("new")}
-          className="w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         >
           <Card
             variant="stat"
@@ -498,7 +498,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           type="button"
           aria-pressed={currentStatusFilter === "conflict"}
           onClick={() => handleCardClick("conflict")}
-          className="w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         >
           <Card
             variant="stat"
@@ -524,7 +524,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           type="button"
           aria-pressed={currentStatusFilter === "ghost"}
           onClick={() => handleCardClick("ghost")}
-          className="w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         >
           <Card
             variant="stat"
@@ -550,7 +550,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           type="button"
           aria-pressed={currentStatusFilter === "empty"}
           onClick={() => handleCardClick("empty")}
-          className="w-full cursor-pointer text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         >
           <Card
             variant="stat"
@@ -585,7 +585,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                 id="audit-search-mobile"
                 ref={mobileSearchInputRef}
                 type="text"
-                placeholder="Search by title..."
+                placeholder="Search"
                 value={globalFilter ?? ""}
                 onChange={(e) => setGlobalFilter(e.target.value)}
                 onKeyDown={(e) => {
@@ -671,168 +671,158 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                   }
                 />
                 <DrawerContent>
-                  <div className="p-5 pt-2">
-                    <div className="mb-4 text-left">
-                      <DrawerHeader>
-                        <DrawerTitle>Filter Audit Queue</DrawerTitle>
-                        <DrawerDescription>
-                          Filter by requester, playback status, or whitelist
-                          tag.
-                        </DrawerDescription>
-                      </DrawerHeader>
+                  <DrawerHeader className="mb-2 text-left">
+                    <DrawerTitle>Filter Audit Queue</DrawerTitle>
+                  </DrawerHeader>
+
+                  <div className="space-y-3.5 px-4 pb-4">
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="audit-filter-requester-mobile"
+                        className="text-xs font-medium text-muted-foreground"
+                      >
+                        Requester
+                      </label>
+                      <Select
+                        value={currentRequesterFilter}
+                        onValueChange={(val) => {
+                          table
+                            .getColumn("requester")
+                            ?.setFilterValue(
+                              !val || val === "all" ? undefined : val
+                            )
+                        }}
+                      >
+                        <SelectTrigger
+                          id="audit-filter-requester-mobile"
+                          size="lg"
+                          surface="background"
+                          className="w-full"
+                        >
+                          <div className="flex items-center gap-1.5 truncate">
+                            <IconUser className="size-3.5 shrink-0 text-muted-foreground" />
+                            <SelectValue placeholder="All Requesters">
+                              {(val) =>
+                                !val || val === "all"
+                                  ? "All Requesters"
+                                  : val === "unrequested"
+                                    ? "Unrequested"
+                                    : val
+                              }
+                            </SelectValue>
+                          </div>
+                        </SelectTrigger>
+                        <SelectContent alignItemWithTrigger={false}>
+                          <SelectItem value="all">All Requesters</SelectItem>
+                          {hasUnrequested && (
+                            <SelectItem value="unrequested">
+                              Unrequested
+                            </SelectItem>
+                          )}
+                          {uniqueRequesters.map((user) => (
+                            <SelectItem key={user} value={user}>
+                              {user}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
 
-                    <div className="space-y-3.5">
-                      <div className="space-y-1.5">
-                        <label
-                          htmlFor="audit-filter-requester-mobile"
-                          className="text-xs font-medium text-muted-foreground"
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="audit-filter-watch-state-mobile"
+                        className="text-xs font-medium text-muted-foreground"
+                      >
+                        Watch State
+                      </label>
+                      <Select
+                        value={currentWatchStateFilter}
+                        onValueChange={(val) => {
+                          table
+                            .getColumn("progress")
+                            ?.setFilterValue(
+                              !val || val === "all" ? undefined : val
+                            )
+                        }}
+                      >
+                        <SelectTrigger
+                          id="audit-filter-watch-state-mobile"
+                          size="lg"
+                          surface="background"
+                          className="w-full"
                         >
-                          Requester
-                        </label>
-                        <Select
-                          value={currentRequesterFilter}
-                          onValueChange={(val) => {
-                            table
-                              .getColumn("requester")
-                              ?.setFilterValue(
-                                !val || val === "all" ? undefined : val
-                              )
-                          }}
-                        >
-                          <SelectTrigger
-                            id="audit-filter-requester-mobile"
-                            size="lg"
-                            surface="background"
-                            className="w-full"
-                          >
-                            <div className="flex items-center gap-1.5 truncate">
-                              <IconUser className="size-3.5 shrink-0 text-muted-foreground" />
-                              <SelectValue placeholder="All Requesters">
-                                {(val) =>
-                                  !val || val === "all"
-                                    ? "All Requesters"
-                                    : val === "unrequested"
-                                      ? "Unrequested"
-                                      : val
-                                }
-                              </SelectValue>
-                            </div>
-                          </SelectTrigger>
-                          <SelectContent alignItemWithTrigger={false}>
-                            <SelectItem value="all">All Requesters</SelectItem>
-                            {hasUnrequested && (
-                              <SelectItem value="unrequested">
-                                Unrequested
-                              </SelectItem>
-                            )}
-                            {uniqueRequesters.map((user) => (
-                              <SelectItem key={user} value={user}>
-                                {user}
-                              </SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </div>
+                          <div className="flex items-center gap-1.5 truncate">
+                            <IconPlayerPlay className="size-3.5 shrink-0 text-muted-foreground" />
+                            <SelectValue placeholder="All Watch States">
+                              {(val) =>
+                                val === "completed"
+                                  ? "Completed"
+                                  : val === "in_progress"
+                                    ? "In Progress"
+                                    : val === "unplayed"
+                                      ? "Unplayed"
+                                      : "All Watch States"
+                              }
+                            </SelectValue>
+                          </div>
+                        </SelectTrigger>
+                        <SelectContent alignItemWithTrigger={false}>
+                          <SelectItem value="all">All Watch States</SelectItem>
+                          <SelectItem value="completed">Completed</SelectItem>
+                          <SelectItem value="in_progress">
+                            In Progress
+                          </SelectItem>
+                          <SelectItem value="unplayed">Unplayed</SelectItem>
+                        </SelectContent>
+                      </Select>
+                    </div>
 
-                      <div className="space-y-1.5">
-                        <label
-                          htmlFor="audit-filter-watch-state-mobile"
-                          className="text-xs font-medium text-muted-foreground"
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="audit-filter-whitelist-mobile"
+                        className="text-xs font-medium text-muted-foreground"
+                      >
+                        Whitelist Protection
+                      </label>
+                      <Select
+                        value={currentWhitelistFilter}
+                        onValueChange={(val) => {
+                          table
+                            .getColumn("whitelisted")
+                            ?.setFilterValue(
+                              !val || val === "all" ? undefined : val
+                            )
+                        }}
+                      >
+                        <SelectTrigger
+                          id="audit-filter-whitelist-mobile"
+                          size="lg"
+                          surface="background"
+                          className="w-full"
                         >
-                          Watch State
-                        </label>
-                        <Select
-                          value={currentWatchStateFilter}
-                          onValueChange={(val) => {
-                            table
-                              .getColumn("progress")
-                              ?.setFilterValue(
-                                !val || val === "all" ? undefined : val
-                              )
-                          }}
-                        >
-                          <SelectTrigger
-                            id="audit-filter-watch-state-mobile"
-                            size="lg"
-                            surface="background"
-                            className="w-full"
-                          >
-                            <div className="flex items-center gap-1.5 truncate">
-                              <IconPlayerPlay className="size-3.5 shrink-0 text-muted-foreground" />
-                              <SelectValue placeholder="All Watch States">
-                                {(val) =>
-                                  val === "completed"
-                                    ? "Completed"
-                                    : val === "in_progress"
-                                      ? "In Progress"
-                                      : val === "unplayed"
-                                        ? "Unplayed"
-                                        : "All Watch States"
-                                }
-                              </SelectValue>
-                            </div>
-                          </SelectTrigger>
-                          <SelectContent alignItemWithTrigger={false}>
-                            <SelectItem value="all">
-                              All Watch States
-                            </SelectItem>
-                            <SelectItem value="completed">Completed</SelectItem>
-                            <SelectItem value="in_progress">
-                              In Progress
-                            </SelectItem>
-                            <SelectItem value="unplayed">Unplayed</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-
-                      <div className="space-y-1.5">
-                        <label
-                          htmlFor="audit-filter-whitelist-mobile"
-                          className="text-xs font-medium text-muted-foreground"
-                        >
-                          Whitelist Protection
-                        </label>
-                        <Select
-                          value={currentWhitelistFilter}
-                          onValueChange={(val) => {
-                            table
-                              .getColumn("whitelisted")
-                              ?.setFilterValue(
-                                !val || val === "all" ? undefined : val
-                              )
-                          }}
-                        >
-                          <SelectTrigger
-                            id="audit-filter-whitelist-mobile"
-                            size="lg"
-                            surface="background"
-                            className="w-full"
-                          >
-                            <div className="flex items-center gap-1.5 truncate">
-                              <IconBookmark className="size-3.5 shrink-0 text-muted-foreground" />
-                              <SelectValue placeholder="All Items">
-                                {(val) =>
-                                  val === "whitelisted"
-                                    ? "Whitelisted"
-                                    : val === "unprotected"
-                                      ? "Unprotected"
-                                      : "All Items"
-                                }
-                              </SelectValue>
-                            </div>
-                          </SelectTrigger>
-                          <SelectContent alignItemWithTrigger={false}>
-                            <SelectItem value="all">All Items</SelectItem>
-                            <SelectItem value="whitelisted">
-                              Whitelisted
-                            </SelectItem>
-                            <SelectItem value="unprotected">
-                              Unprotected
-                            </SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
+                          <div className="flex items-center gap-1.5 truncate">
+                            <IconBookmark className="size-3.5 shrink-0 text-muted-foreground" />
+                            <SelectValue placeholder="All Items">
+                              {(val) =>
+                                val === "whitelisted"
+                                  ? "Whitelisted"
+                                  : val === "unprotected"
+                                    ? "Unprotected"
+                                    : "All Items"
+                              }
+                            </SelectValue>
+                          </div>
+                        </SelectTrigger>
+                        <SelectContent alignItemWithTrigger={false}>
+                          <SelectItem value="all">All Items</SelectItem>
+                          <SelectItem value="whitelisted">
+                            Whitelisted
+                          </SelectItem>
+                          <SelectItem value="unprotected">
+                            Unprotected
+                          </SelectItem>
+                        </SelectContent>
+                      </Select>
                     </div>
                   </div>
                 </DrawerContent>
@@ -859,7 +849,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                 id="audit-search-desktop"
                 ref={desktopSearchInputRef}
                 type="text"
-                placeholder="Search by title..."
+                placeholder="Search"
                 value={globalFilter ?? ""}
                 onChange={(e) => setGlobalFilter(e.target.value)}
                 onKeyDown={(e) => {
@@ -1142,7 +1132,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
             ) : table.getRowModel().rows.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={columns.length} padding="empty">
-                  No matching media items found.
+                  No matching media.
                 </TableCell>
               </TableRow>
             ) : (
@@ -1198,32 +1188,28 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
             {Math.max(1, table.getPageCount())} (
             {formatItemCount(table.getFilteredRowModel().rows.length)})
           </div>
-          <div className="flex items-center gap-1.5">
-            <label htmlFor="audit-page-size" className="text-muted-foreground">
-              Rows per page:
-            </label>
-            <Select
-              value={String(table.state.pagination.pageSize)}
-              onValueChange={(val) => {
-                table.setPageSize(Number(val))
-              }}
+          <Select
+            value={String(table.state.pagination.pageSize)}
+            onValueChange={(val) => {
+              table.setPageSize(Number(val))
+            }}
+          >
+            <SelectTrigger
+              id="audit-page-size"
+              size="sm"
+              surface="background"
+              aria-label="Rows per page"
+              className="w-24"
             >
-              <SelectTrigger
-                id="audit-page-size"
-                size="sm"
-                surface="background"
-                className="w-20"
-              >
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="10">10</SelectItem>
-                <SelectItem value="25">25</SelectItem>
-                <SelectItem value="50">50</SelectItem>
-                <SelectItem value="100">100</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="10">10 / page</SelectItem>
+              <SelectItem value="25">25 / page</SelectItem>
+              <SelectItem value="50">50 / page</SelectItem>
+              <SelectItem value="100">100 / page</SelectItem>
+            </SelectContent>
+          </Select>
         </div>
         <div className="flex items-center gap-1.5">
           <Button
