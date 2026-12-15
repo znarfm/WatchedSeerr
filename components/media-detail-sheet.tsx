@@ -259,7 +259,7 @@ export function MediaDetailSheetBody({
               href={links.jellyfin}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
             >
               <img src="/jellyfin.svg" alt="" className="size-3.5 shrink-0" />
               <span>Jellyfin</span>
@@ -271,7 +271,7 @@ export function MediaDetailSheetBody({
               href={links.seerr}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
             >
               <img src="/seerr.svg" alt="" className="size-3.5 shrink-0" />
               <span>Seerr</span>
@@ -283,7 +283,7 @@ export function MediaDetailSheetBody({
               href={links.arr}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
             >
               <img src="/radarr.svg" alt="" className="size-3.5 shrink-0" />
               <span>Radarr</span>
@@ -295,7 +295,7 @@ export function MediaDetailSheetBody({
               href={links.arr}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
             >
               <img src="/sonarr.svg" alt="" className="size-3.5 shrink-0" />
               <span>Sonarr</span>
@@ -307,7 +307,7 @@ export function MediaDetailSheetBody({
               href={links.imdb}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
             >
               <img src="/imdb.svg" alt="" className="size-3.5 shrink-0" />
               <span>IMDb</span>
@@ -319,7 +319,7 @@ export function MediaDetailSheetBody({
               href={links.letterboxd}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted"
+              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
             >
               <img src="/letterboxd.svg" alt="" className="size-3.5 shrink-0" />
               <span>Letterboxd</span>
@@ -487,8 +487,11 @@ export function MediaDetailSheetBody({
         <Button
           variant="outline"
           size="sm"
-          disabled={isPending}
-          onClick={onToggleWhitelist}
+          aria-disabled={isPending}
+          aria-busy={isPending}
+          onClick={() => {
+            if (!isPending) onToggleWhitelist?.()
+          }}
         >
           {selectedItem.isWhitelisted ? "Remove Whitelist" : "Whitelist Media"}
         </Button>
@@ -496,8 +499,12 @@ export function MediaDetailSheetBody({
           <Button
             variant="destructive"
             size="sm"
-            disabled={isPending || isEmptySeries(selectedItem)}
-            onClick={onPurge}
+            disabled={isEmptySeries(selectedItem)}
+            aria-busy={isPending}
+            aria-disabled={isPending}
+            onClick={() => {
+              if (!isPending) onPurge?.()
+            }}
             title={
               isEmptySeries(selectedItem)
                 ? "No files to delete; monitored in Sonarr"
@@ -600,7 +607,7 @@ export function MediaDetailSheet({
   }
 
   const handleToggleWhitelist = () => {
-    if (!selectedItem) return
+    if (!selectedItem || isPending) return
     const targetItem = selectedItem
     startTransition(async () => {
       try {
@@ -652,12 +659,12 @@ export function MediaDetailSheet({
   }
 
   const handlePurge = () => {
-    if (effectiveDisableDelete || !selectedItem) return
+    if (effectiveDisableDelete || !selectedItem || isPending) return
     setCandidate({ item: selectedItem, target: "all" })
   }
 
   const confirmDelete = () => {
-    if (effectiveDisableDelete || !candidate) return
+    if (effectiveDisableDelete || !candidate || isPending) return
     const currentCandidate = candidate
     const willRemoveFromLibrary = removeFromLibrary
     startTransition(async () => {
@@ -775,15 +782,19 @@ export function MediaDetailSheet({
                 <Button
                   variant="outline"
                   size="sm"
-                  disabled={isPending}
-                  onClick={() => setCandidate(null)}
+                  aria-disabled={isPending}
+                  aria-busy={isPending}
+                  onClick={() => {
+                    if (!isPending) setCandidate(null)
+                  }}
                 >
                   Cancel
                 </Button>
                 <Button
                   variant="destructive"
                   size="sm"
-                  disabled={isPending}
+                  aria-disabled={isPending}
+                  aria-busy={isPending}
                   onClick={confirmDelete}
                 >
                   Confirm Purge

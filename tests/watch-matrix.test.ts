@@ -307,8 +307,16 @@ describe("Watch Matrix Unit Seams", () => {
     assert.ok(html.includes('aria-label="Rows per page"'))
     // Toolbar search & filters
     assert.ok(html.includes('placeholder="Search"'))
+    assert.ok(html.includes('aria-label="Search media"'))
+    assert.ok(html.includes('aria-label="Requester filter"'))
+    assert.ok(html.includes('aria-label="Status filter"'))
     assert.ok(html.includes("All Requesters"))
     assert.ok(html.includes("All Statuses"))
+    // Sortable headers, media rows, and progress tooltips are real buttons
+    assert.ok(html.includes('aria-label="Sort by Alice progress"'))
+    assert.ok(html.includes("aria-sort="))
+    assert.ok(html.includes('aria-label="Open details for Inception"'))
+    assert.ok(html.includes('aria-label="Alice: completed, 100%'))
     // Sticky media column class
     assert.ok(html.includes("sticky left-0"))
   })

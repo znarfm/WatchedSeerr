@@ -468,6 +468,16 @@ describe("Clickable Metric Cards & Table UX Seam", () => {
       "Pagination footer labels rows-per-page selector accessibly"
     )
 
+    // Keyboard accessibility labels and real buttons
+    assert.ok(html.includes('aria-label="Search media"'))
+    assert.ok(html.includes('aria-label="Requester filter"'))
+    assert.ok(html.includes('aria-label="Watch state filter"'))
+    assert.ok(html.includes('aria-label="Whitelist filter"'))
+    assert.ok(html.includes('aria-label="Open details for Inception"'))
+    assert.ok(html.includes('aria-label="Expand episodes for Stranger Things"'))
+    assert.ok(html.includes('aria-label="Add to whitelist"'))
+    assert.ok(html.includes('aria-label="Delete media"'))
+
     // 6th metric card: Empty Series
     assert.ok(
       html.includes("Empty Series"),
