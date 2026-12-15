@@ -2,7 +2,6 @@
 "use client"
 
 import * as React from "react"
-import { useSafeRouter } from "@/lib/hooks/use-safe-router"
 import {
   Table,
   TableBody,
@@ -25,7 +24,6 @@ import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Kbd, KbdGroup } from "@/components/ui/kbd"
-import { toast } from "@/components/ui/toast"
 import {
   Tooltip,
   TooltipContent,
@@ -172,7 +170,6 @@ interface WatchMatrixProps {
 
 export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
   const effectiveDisableDelete = disableDelete ?? isDeleteDisabled()
-  const router = useSafeRouter()
   const [data, setData] = React.useState<AuditMediaItem[]>(initialData)
   const [prevInitialData, setPrevInitialData] = React.useState(initialData)
 
