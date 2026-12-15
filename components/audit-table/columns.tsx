@@ -204,7 +204,7 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
               }}
               aria-label={`Open details for ${item.title}`}
               title={item.title}
-              className="min-w-0"
+              className="min-w-0 shrink"
             >
               <span className="truncate">{item.title}</span>
             </Button>
@@ -280,7 +280,7 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
                 meta?.onSelectRow(item)
               }}
               aria-label={`Open details for ${item.title}`}
-              className="min-w-0"
+              className="min-w-0 shrink"
             >
               <span className="truncate">{item.title}</span>
             </Button>

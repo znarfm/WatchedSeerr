@@ -85,7 +85,7 @@ export function NavHeader() {
             href="/"
             aria-current={isQueue ? "page" : undefined}
             className={cn(
-              "flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium transition-colors select-none [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-[0.97]",
+              "flex h-8 items-center gap-1.5 px-2.5 text-xs font-medium transition-colors select-none [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-[0.97] sm:h-7",
               isQueue
                 ? "border border-primary bg-primary/10 text-primary"
                 : "border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -99,7 +99,7 @@ export function NavHeader() {
             href="/matrix"
             aria-current={isMatrix ? "page" : undefined}
             className={cn(
-              "flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium transition-colors select-none [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-[0.97]",
+              "flex h-8 items-center gap-1.5 px-2.5 text-xs font-medium transition-colors select-none [-webkit-touch-callout:none] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-[0.97] sm:h-7",
               isMatrix
                 ? "border border-primary bg-primary/10 text-primary"
                 : "border border-border text-muted-foreground hover:bg-muted hover:text-foreground"

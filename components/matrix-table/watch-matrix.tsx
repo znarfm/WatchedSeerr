@@ -460,7 +460,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                       <IconFilter className="size-3.5" />
                       <span>Filters</span>
                       {activeFilterCount > 0 && (
-                        <span className="flex size-4 items-center justify-center rounded-full bg-background text-3xs font-bold text-foreground">
+                        <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-background text-3xs leading-none font-bold text-foreground tabular-nums">
                           {activeFilterCount}
                         </span>
                       )}
@@ -995,7 +995,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                               }}
                               aria-label={`Open details for ${item.title}`}
                               title={item.title}
-                              className="min-w-0"
+                              className="min-w-0 shrink"
                             >
                               <span className="truncate">{item.title}</span>
                             </Button>

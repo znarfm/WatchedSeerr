@@ -677,7 +677,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                       <IconFilter className="size-3.5" />
                       <span>Filters</span>
                       {activeFilterCount > 0 && (
-                        <span className="flex size-4 items-center justify-center rounded-full bg-background text-3xs font-bold text-foreground">
+                        <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-background text-3xs leading-none font-bold text-foreground tabular-nums">
                           {activeFilterCount}
                         </span>
                       )}
