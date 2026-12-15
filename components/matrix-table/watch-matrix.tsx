@@ -388,17 +388,19 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
               />
               <IconSearch className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground" />
               {search && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-2xs"
                   onClick={() => {
                     setSearch("")
                     mobileSearchInputRef.current?.focus()
                   }}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-2 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+                  className="absolute top-1/2 right-2 -translate-y-1/2"
                 >
                   <Kbd size="xs">Esc</Kbd>
-                </button>
+                </Button>
               )}
             </div>
 
@@ -837,10 +839,11 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                 }
                 className="w-36 max-w-45 min-w-35 sm:w-auto sm:max-w-none sm:min-w-65"
               >
-                <button
+                <Button
                   type="button"
+                  variant="sort"
                   onClick={handleTitleHeaderClick}
-                  className="flex w-full items-center justify-between gap-1.5 text-left uppercase select-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+                  className="w-full justify-between text-left"
                 >
                   <span>Media</span>
                   {sortField === "title" ? (
@@ -852,7 +855,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                   ) : (
                     <IconArrowsSort className="size-3.5 shrink-0 opacity-40" />
                   )}
-                </button>
+                </Button>
               </TableHead>
 
               {/* Dynamic User Columns */}
@@ -871,11 +874,12 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                   }
                   className="min-w-30"
                 >
-                  <button
+                  <Button
                     type="button"
+                    variant="sort"
                     onClick={() => handleUserHeaderClick(col.key)}
                     aria-label={`Sort by ${col.username} progress`}
-                    className="flex w-full flex-col items-center justify-center gap-1.5 uppercase select-none hover:bg-muted/60 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+                    className="w-full flex-col"
                   >
                     <Avatar size="sm">
                       {col.avatarUrl && (
@@ -902,7 +906,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                         <IconArrowsSort className="size-3 shrink-0 opacity-40" />
                       )}
                     </div>
-                  </button>
+                  </Button>
                 </TableHead>
               ))}
             </TableRow>
@@ -981,18 +985,20 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                         )}
                         <div className="min-w-0 flex-1">
                           <div className="flex min-w-0 items-center gap-1">
-                            <button
+                            <Button
                               type="button"
+                              variant="link"
+                              size="inline"
                               onClick={(e) => {
                                 e.stopPropagation()
                                 setSelectedItem(item)
                               }}
                               aria-label={`Open details for ${item.title}`}
                               title={item.title}
-                              className="min-w-0 truncate text-left text-xs font-semibold focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+                              className="min-w-0"
                             >
-                              {item.title}
-                            </button>
+                              <span className="truncate">{item.title}</span>
+                            </Button>
                             {item.year && (
                               <span className="hidden text-2xs text-muted-foreground sm:inline">
                                 ({item.year})
@@ -1052,29 +1058,35 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                           <Tooltip>
                             <TooltipTrigger
                               render={
-                                <button
+                                <Button
                                   type="button"
+                                  variant="ghost"
+                                  size="inline"
                                   aria-label={`${col.username}: ${status === "in_progress" ? "in progress" : status}, ${progress}%, last played ${lastPlayed}, ${playCount} plays`}
-                                  className={cn(
-                                    "inline-flex w-full flex-col items-center justify-center border p-1 text-2xs select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none",
-                                    status === "completed"
-                                      ? "border-status-success/40 bg-status-success/10 font-semibold text-status-success"
-                                      : status === "in_progress"
-                                        ? "border-status-warning/40 bg-status-warning/10 font-semibold text-status-warning"
-                                        : "border-border bg-muted/10 text-muted-foreground",
-                                    isRequester && "ring-1 ring-primary/60"
-                                  )}
+                                  className="w-full"
                                 />
                               }
                             >
-                              <div className="flex items-center gap-1">
-                                <span>{progress}%</span>
-                                {isRequester && (
-                                  <span className="rounded bg-primary px-1 text-3xs font-bold text-primary-foreground">
-                                    REQ
-                                  </span>
+                              <span
+                                className={cn(
+                                  "flex w-full flex-col items-center justify-center border p-1 text-2xs select-none",
+                                  status === "completed"
+                                    ? "border-status-success/40 bg-status-success/10 font-semibold text-status-success"
+                                    : status === "in_progress"
+                                      ? "border-status-warning/40 bg-status-warning/10 font-semibold text-status-warning"
+                                      : "border-border bg-muted/10 text-muted-foreground",
+                                  isRequester && "ring-1 ring-primary/60"
                                 )}
-                              </div>
+                              >
+                                <span className="flex items-center gap-1">
+                                  <span>{progress}%</span>
+                                  {isRequester && (
+                                    <span className="rounded bg-primary px-1 text-3xs font-bold text-primary-foreground">
+                                      REQ
+                                    </span>
+                                  )}
+                                </span>
+                              </span>
                             </TooltipTrigger>
                             <TooltipContent>
                               <div className="text-xs">

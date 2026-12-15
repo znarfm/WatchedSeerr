@@ -604,17 +604,19 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               />
               <IconSearch className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground" />
               {globalFilter && (
-                <button
+                <Button
                   type="button"
+                  variant="ghost"
+                  size="icon-2xs"
                   onClick={() => {
                     setGlobalFilter("")
                     mobileSearchInputRef.current?.focus()
                   }}
                   aria-label="Clear search"
-                  className="absolute top-1/2 right-2 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+                  className="absolute top-1/2 right-2 -translate-y-1/2"
                 >
                   <Kbd size="xs">Esc</Kbd>
-                </button>
+                </Button>
               )}
             </div>
 

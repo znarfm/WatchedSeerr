@@ -194,18 +194,20 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
         return (
           <div className="flex items-center gap-2 pl-6">
             <span className="font-mono text-xs text-muted-foreground">↳</span>
-            <button
+            <Button
               type="button"
+              variant="link"
+              size="inline"
               onClick={(e) => {
                 e.stopPropagation()
                 meta?.onSelectRow(item)
               }}
               aria-label={`Open details for ${item.title}`}
               title={item.title}
-              className="min-w-0 truncate text-left text-xs font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+              className="min-w-0"
             >
-              {item.title}
-            </button>
+              <span className="truncate">{item.title}</span>
+            </Button>
           </div>
         )
       }
@@ -269,17 +271,19 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
             )
           })()}
           <div className="flex min-w-0 items-center gap-1.5">
-            <button
+            <Button
               type="button"
+              variant="link"
+              size="inline"
               onClick={(e) => {
                 e.stopPropagation()
                 meta?.onSelectRow(item)
               }}
               aria-label={`Open details for ${item.title}`}
-              className="min-w-0 truncate text-left font-medium text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+              className="min-w-0"
             >
-              {item.title}
-            </button>
+              <span className="truncate">{item.title}</span>
+            </Button>
             {item.year && (
               <span className="shrink-0 font-mono text-2xs text-muted-foreground">
                 {item.year}
@@ -376,10 +380,11 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
             <Tooltip key={user.userId}>
               <TooltipTrigger
                 render={
-                  <button
+                  <Button
                     type="button"
+                    variant="ghost"
+                    size="icon-2xs"
                     aria-label={`${user.username}: ${user.status.replace("_", " ")} (${user.progressPercent}%)`}
-                    className="rounded-full focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
                   />
                 }
               >
