@@ -194,12 +194,20 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
         return (
           <div className="flex items-center gap-2 pl-6">
             <span className="font-mono text-xs text-muted-foreground">↳</span>
-            <span
-              className="truncate text-xs font-medium text-foreground"
+            <Button
+              type="button"
+              variant="link"
+              size="inline"
+              onClick={(e) => {
+                e.stopPropagation()
+                meta?.onSelectRow(item)
+              }}
+              aria-label={`Open details for ${item.title}`}
               title={item.title}
+              className="min-w-0"
             >
-              {item.title}
-            </span>
+              <span className="truncate">{item.title}</span>
+            </Button>
           </div>
         )
       }
@@ -210,9 +218,17 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
             <Button
               variant="ghost"
               size="icon-2xs"
-              disabled={isLoading}
+              aria-label={
+                isLoading
+                  ? `Loading episodes for ${item.title}`
+                  : `${row.getIsExpanded() ? "Collapse" : "Expand"} episodes for ${item.title}`
+              }
+              aria-expanded={row.getIsExpanded()}
+              aria-disabled={isLoading}
+              aria-busy={isLoading}
               onClick={(e) => {
                 e.stopPropagation()
+                if (isLoading) return
                 if (meta?.onToggleExpand) {
                   meta.onToggleExpand(item)
                 }
@@ -255,9 +271,19 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
             )
           })()}
           <div className="flex min-w-0 items-center gap-1.5">
-            <span className="truncate font-medium text-foreground">
-              {item.title}
-            </span>
+            <Button
+              type="button"
+              variant="link"
+              size="inline"
+              onClick={(e) => {
+                e.stopPropagation()
+                meta?.onSelectRow(item)
+              }}
+              aria-label={`Open details for ${item.title}`}
+              className="min-w-0"
+            >
+              <span className="truncate">{item.title}</span>
+            </Button>
             {item.year && (
               <span className="shrink-0 font-mono text-2xs text-muted-foreground">
                 {item.year}
@@ -354,16 +380,23 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
             <Tooltip key={user.userId}>
               <TooltipTrigger
                 render={
-                  <Avatar size="xs" ringed>
-                    {user.avatarUrl && (
-                      <AvatarImage src={user.avatarUrl} alt={user.username} />
-                    )}
-                    <AvatarFallback mono>
-                      {getUserInitials(user.username)}
-                    </AvatarFallback>
-                  </Avatar>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-2xs"
+                    aria-label={`${user.username}: ${user.status.replace("_", " ")} (${user.progressPercent}%)`}
+                  />
                 }
-              />
+              >
+                <Avatar size="xs" ringed>
+                  {user.avatarUrl && (
+                    <AvatarImage src={user.avatarUrl} alt={user.username} />
+                  )}
+                  <AvatarFallback mono>
+                    {getUserInitials(user.username)}
+                  </AvatarFallback>
+                </Avatar>
+              </TooltipTrigger>
               <TooltipContent>
                 {user.username}: {user.status.replace("_", " ")} (
                 {user.progressPercent}%)
@@ -523,8 +556,16 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
                     size="icon"
                     variant="ghost"
                     className="size-7"
-                    disabled={meta?.isPending}
-                    onClick={() => meta?.onToggleWhitelist(item)}
+                    aria-label={
+                      item.isWhitelisted
+                        ? "Remove whitelist"
+                        : "Add to whitelist"
+                    }
+                    aria-disabled={meta?.isPending}
+                    aria-busy={meta?.isPending}
+                    onClick={() => {
+                      if (!meta?.isPending) meta?.onToggleWhitelist(item)
+                    }}
                   />
                 }
               >
@@ -547,8 +588,18 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
                   <Button
                     size="icon-sm"
                     variant="ghost-danger"
-                    disabled={meta?.isPending || isEmptySeries(item)}
+                    aria-label={
+                      isSubRow
+                        ? "Delete episode file"
+                        : isEmptySeries(item)
+                          ? "No files to delete (monitored in Sonarr)"
+                          : "Delete media"
+                    }
+                    disabled={isEmptySeries(item)}
+                    aria-disabled={meta?.isPending}
+                    aria-busy={meta?.isPending}
                     onClick={() => {
+                      if (meta?.isPending) return
                       if (isSubRow) {
                         meta?.onDelete(
                           item,

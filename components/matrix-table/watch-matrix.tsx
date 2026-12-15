@@ -51,6 +51,7 @@ import {
 } from "@tabler/icons-react"
 import {
   Drawer,
+  DrawerClose,
   DrawerContent,
   DrawerHeader,
   DrawerTitle,
@@ -248,6 +249,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
     setSortField("default")
     setSortDir("asc")
     setPageIndex(0)
+    visibleSearchInputRef.current?.focus()
   }
 
   // Filtered and sorted rows
@@ -369,6 +371,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                 ref={mobileSearchInputRef}
                 type="text"
                 placeholder="Search"
+                aria-label="Search media"
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value)
@@ -378,7 +381,6 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                   if (e.key === "Escape") {
                     setSearch("")
                     setPageIndex(0)
-                    e.currentTarget.blur()
                   }
                 }}
                 surface="background"
@@ -386,13 +388,19 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
               />
               <IconSearch className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground" />
               {search && (
-                <button
+                <Button
                   type="button"
-                  onClick={() => setSearch("")}
-                  className="absolute top-1/2 right-2 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground"
+                  variant="ghost"
+                  size="icon-2xs"
+                  onClick={() => {
+                    setSearch("")
+                    mobileSearchInputRef.current?.focus()
+                  }}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-2 -translate-y-1/2"
                 >
                   <Kbd size="xs">Esc</Kbd>
-                </button>
+                </Button>
               )}
             </div>
 
@@ -400,8 +408,11 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
               id="matrix-refresh-mobile"
               variant="outline"
               className="shrink-0"
-              disabled={isPending || isRefreshing}
-              onClick={handleRefresh}
+              aria-disabled={isPending || isRefreshing}
+              aria-busy={isPending || isRefreshing}
+              onClick={() => {
+                if (!isPending && !isRefreshing) handleRefresh()
+              }}
               aria-label="Refresh audit data"
             >
               <IconRefresh
@@ -572,6 +583,17 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                         </SelectContent>
                       </Select>
                     </div>
+                    <DrawerClose
+                      render={
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full"
+                        />
+                      }
+                    >
+                      Done
+                    </DrawerClose>
                   </div>
                 </DrawerContent>
               </Drawer>
@@ -599,6 +621,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                 ref={desktopSearchInputRef}
                 type="text"
                 placeholder="Search"
+                aria-label="Search media"
                 value={search}
                 onChange={(e) => {
                   setSearch(e.target.value)
@@ -608,7 +631,6 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                   if (e.key === "Escape") {
                     setSearch("")
                     setPageIndex(0)
-                    e.currentTarget.blur()
                   }
                 }}
                 surface="background"
@@ -666,6 +688,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
               >
                 <SelectTrigger
                   id="matrix-requester-filter-desktop"
+                  aria-label="Requester filter"
                   surface="background"
                   className="min-w-36"
                 >
@@ -710,6 +733,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
               >
                 <SelectTrigger
                   id="matrix-status-filter-desktop"
+                  aria-label="Status filter"
                   surface="background"
                   className="min-w-32"
                 >
@@ -767,8 +791,11 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                   <Button
                     id="matrix-refresh-desktop"
                     variant="outline"
-                    disabled={isPending || isRefreshing}
-                    onClick={handleRefresh}
+                    aria-disabled={isPending || isRefreshing}
+                    aria-busy={isPending || isRefreshing}
+                    onClick={() => {
+                      if (!isPending && !isRefreshing) handleRefresh()
+                    }}
                   >
                     <IconRefresh
                       className={cn(
@@ -803,11 +830,21 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
               <TableHead
                 sticky="left-0"
                 padding="compact"
-                interactive
-                onClick={handleTitleHeaderClick}
+                aria-sort={
+                  sortField === "title"
+                    ? sortDir === "asc"
+                      ? "ascending"
+                      : "descending"
+                    : "none"
+                }
                 className="w-36 max-w-45 min-w-35 sm:w-auto sm:max-w-none sm:min-w-65"
               >
-                <div className="flex items-center justify-between gap-1.5">
+                <Button
+                  type="button"
+                  variant="sort"
+                  onClick={handleTitleHeaderClick}
+                  className="w-full justify-between text-left"
+                >
                   <span>Media</span>
                   {sortField === "title" ? (
                     sortDir === "asc" ? (
@@ -818,7 +855,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                   ) : (
                     <IconArrowsSort className="size-3.5 shrink-0 opacity-40" />
                   )}
-                </div>
+                </Button>
               </TableHead>
 
               {/* Dynamic User Columns */}
@@ -828,11 +865,22 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                   bordered="left-muted"
                   padding="lg"
                   align="center"
-                  interactive
-                  onClick={() => handleUserHeaderClick(col.key)}
+                  aria-sort={
+                    sortField === col.key
+                      ? sortDir === "asc"
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                  }
                   className="min-w-30"
                 >
-                  <div className="flex flex-col items-center justify-center gap-1.5">
+                  <Button
+                    type="button"
+                    variant="sort"
+                    onClick={() => handleUserHeaderClick(col.key)}
+                    aria-label={`Sort by ${col.username} progress`}
+                    className="w-full flex-col"
+                  >
                     <Avatar size="sm">
                       {col.avatarUrl && (
                         <AvatarImage src={col.avatarUrl} alt={col.username} />
@@ -858,7 +906,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                         <IconArrowsSort className="size-3 shrink-0 opacity-40" />
                       )}
                     </div>
-                  </div>
+                  </Button>
                 </TableHead>
               ))}
             </TableRow>
@@ -936,13 +984,21 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                           </div>
                         )}
                         <div className="min-w-0 flex-1">
-                          <div className="flex items-center gap-1">
-                            <span
-                              className="truncate text-xs font-semibold"
+                          <div className="flex min-w-0 items-center gap-1">
+                            <Button
+                              type="button"
+                              variant="link"
+                              size="inline"
+                              onClick={(e) => {
+                                e.stopPropagation()
+                                setSelectedItem(item)
+                              }}
+                              aria-label={`Open details for ${item.title}`}
                               title={item.title}
+                              className="min-w-0"
                             >
-                              {item.title}
-                            </span>
+                              <span className="truncate">{item.title}</span>
+                            </Button>
                             {item.year && (
                               <span className="hidden text-2xs text-muted-foreground sm:inline">
                                 ({item.year})
@@ -1002,31 +1058,34 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                           <Tooltip>
                             <TooltipTrigger
                               render={
-                                <div
-                                  className={cn(
-                                    "inline-flex w-full flex-col items-center justify-center border p-1 text-2xs select-none",
-                                    status === "completed"
-                                      ? "border-status-success/40 bg-status-success/10 font-semibold text-status-success"
-                                      : status === "in_progress"
-                                        ? "border-status-warning/40 bg-status-warning/10 font-semibold text-status-warning"
-                                        : "border-border bg-muted/10 text-muted-foreground",
-                                    isRequester && "ring-1 ring-primary/60"
-                                  )}
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="inline"
+                                  aria-label={`${col.username}: ${status === "in_progress" ? "in progress" : status}, ${progress}%, last played ${lastPlayed}, ${playCount} plays`}
+                                  className="w-full"
                                 />
                               }
                             >
-                              <div className="flex items-center gap-1">
-                                <span>{progress}%</span>
-                                {isRequester && (
-                                  <span className="rounded bg-primary px-1 text-3xs font-bold text-primary-foreground">
-                                    REQ
-                                  </span>
+                              <span
+                                className={cn(
+                                  "flex w-full flex-col items-center justify-center border p-1 text-2xs select-none",
+                                  status === "completed"
+                                    ? "border-status-success/40 bg-status-success/10 font-semibold text-status-success"
+                                    : status === "in_progress"
+                                      ? "border-status-warning/40 bg-status-warning/10 font-semibold text-status-warning"
+                                      : "border-border bg-muted/10 text-muted-foreground",
+                                  isRequester && "ring-1 ring-primary/60"
                                 )}
-                              </div>
-                              <span className="sr-only">
-                                {status === "in_progress"
-                                  ? "in progress"
-                                  : status}
+                              >
+                                <span className="flex items-center gap-1">
+                                  <span>{progress}%</span>
+                                  {isRequester && (
+                                    <span className="rounded bg-primary px-1 text-3xs font-bold text-primary-foreground">
+                                      REQ
+                                    </span>
+                                  )}
+                                </span>
                               </span>
                             </TooltipTrigger>
                             <TooltipContent>
@@ -1096,8 +1155,11 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
               id="matrix-prev-page"
               variant="outline"
               size="xs"
-              onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
-              disabled={clampedPageIndex === 0}
+              aria-disabled={clampedPageIndex === 0}
+              onClick={() => {
+                if (clampedPageIndex > 0)
+                  setPageIndex((p) => Math.max(0, p - 1))
+              }}
             >
               <IconChevronLeft className="mr-0.5 size-3" /> Previous
             </Button>
@@ -1105,10 +1167,12 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
               id="matrix-next-page"
               variant="outline"
               size="xs"
-              onClick={() =>
-                setPageIndex((p) => Math.min(pageCount - 1, p + 1))
-              }
-              disabled={clampedPageIndex >= pageCount - 1}
+              aria-disabled={clampedPageIndex >= pageCount - 1}
+              onClick={() => {
+                if (clampedPageIndex < pageCount - 1) {
+                  setPageIndex((p) => Math.min(pageCount - 1, p + 1))
+                }
+              }}
             >
               Next <IconChevronRight className="ml-0.5 size-3" />
             </Button>

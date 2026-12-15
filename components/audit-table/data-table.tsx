@@ -77,6 +77,7 @@ import {
 } from "@tabler/icons-react"
 import {
   Drawer,
+  DrawerClose,
   DrawerContent,
   DrawerHeader,
   DrawerTitle,
@@ -358,6 +359,9 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
     onExpandedChange: setExpanded,
     onPaginationChange: setPagination,
     autoResetPageIndex: false,
+    autoResetExpanded: false,
+    getRowCanExpand: (row) =>
+      row.depth === 0 && row.original.mediaType === "tv",
     getSubRows: (row) => row.subRows,
     paginateExpandedRows: false,
     meta: {
@@ -409,6 +413,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
     setCurrentStatusFilter("all")
     table.resetColumnFilters()
     table.setPageIndex(0)
+    searchInputRef.current?.focus()
   }
 
   return (
@@ -586,12 +591,12 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                 ref={mobileSearchInputRef}
                 type="text"
                 placeholder="Search"
+                aria-label="Search media"
                 value={globalFilter ?? ""}
                 onChange={(e) => setGlobalFilter(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Escape") {
                     setGlobalFilter("")
-                    e.currentTarget.blur()
                   }
                 }}
                 surface="background"
@@ -599,13 +604,19 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               />
               <IconSearch className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground" />
               {globalFilter && (
-                <button
+                <Button
                   type="button"
-                  onClick={() => setGlobalFilter("")}
-                  className="absolute top-1/2 right-2 -translate-y-1/2 text-xs text-muted-foreground hover:text-foreground"
+                  variant="ghost"
+                  size="icon-2xs"
+                  onClick={() => {
+                    setGlobalFilter("")
+                    mobileSearchInputRef.current?.focus()
+                  }}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-2 -translate-y-1/2"
                 >
                   <Kbd size="xs">Esc</Kbd>
-                </button>
+                </Button>
               )}
             </div>
 
@@ -613,8 +624,11 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               id="audit-refresh-mobile"
               variant="outline"
               className="shrink-0"
-              disabled={isPending || isRefreshing}
-              onClick={handleRefresh}
+              aria-disabled={isPending || isRefreshing}
+              aria-busy={isPending || isRefreshing}
+              onClick={() => {
+                if (!isPending && !isRefreshing) handleRefresh()
+              }}
               aria-label="Refresh audit data"
             >
               <IconRefresh
@@ -824,6 +838,17 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                         </SelectContent>
                       </Select>
                     </div>
+                    <DrawerClose
+                      render={
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="w-full"
+                        />
+                      }
+                    >
+                      Done
+                    </DrawerClose>
                   </div>
                 </DrawerContent>
               </Drawer>
@@ -850,12 +875,12 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                 ref={desktopSearchInputRef}
                 type="text"
                 placeholder="Search"
+                aria-label="Search media"
                 value={globalFilter ?? ""}
                 onChange={(e) => setGlobalFilter(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Escape") {
                     setGlobalFilter("")
-                    e.currentTarget.blur()
                   }
                 }}
                 surface="background"
@@ -911,6 +936,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               >
                 <SelectTrigger
                   id="audit-filter-requester-desktop"
+                  aria-label="Requester filter"
                   surface="background"
                   className="min-w-36"
                 >
@@ -950,6 +976,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               >
                 <SelectTrigger
                   id="audit-filter-watch-state-desktop"
+                  aria-label="Watch state filter"
                   surface="background"
                   className="min-w-36"
                 >
@@ -986,6 +1013,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               >
                 <SelectTrigger
                   id="audit-filter-whitelist-desktop"
+                  aria-label="Whitelist filter"
                   surface="background"
                   className="min-w-32"
                 >
@@ -1032,8 +1060,10 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                   <Button
                     key={String(want)}
                     variant="outline"
-                    disabled={isPending}
+                    aria-disabled={isPending}
+                    aria-busy={isPending}
                     onClick={() => {
+                      if (isPending) return
                       table
                         .getFilteredSelectedRowModel()
                         .rows.filter(
@@ -1042,6 +1072,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                         )
                         .forEach((r) => handleToggleWhitelist(r.original))
                       table.resetRowSelection()
+                      searchInputRef.current?.focus()
                     }}
                   >
                     {want ? (
@@ -1060,8 +1091,11 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                   <Button
                     id="audit-refresh-desktop"
                     variant="outline"
-                    disabled={isPending || isRefreshing}
-                    onClick={handleRefresh}
+                    aria-disabled={isPending || isRefreshing}
+                    aria-busy={isPending || isRefreshing}
+                    onClick={() => {
+                      if (!isPending && !isRefreshing) handleRefresh()
+                    }}
                   >
                     <IconRefresh
                       className={cn(
@@ -1216,8 +1250,10 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
             id="audit-pagination-prev"
             variant="outline"
             size="xs"
-            onClick={() => table.previousPage()}
-            disabled={!table.getCanPreviousPage()}
+            aria-disabled={!table.getCanPreviousPage()}
+            onClick={() => {
+              if (table.getCanPreviousPage()) table.previousPage()
+            }}
           >
             <IconChevronLeft className="mr-0.5 size-3" /> Previous
           </Button>
@@ -1225,8 +1261,10 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
             id="audit-pagination-next"
             variant="outline"
             size="xs"
-            onClick={() => table.nextPage()}
-            disabled={!table.getCanNextPage()}
+            aria-disabled={!table.getCanNextPage()}
+            onClick={() => {
+              if (table.getCanNextPage()) table.nextPage()
+            }}
           >
             Next <IconChevronRight className="ml-0.5 size-3" />
           </Button>
