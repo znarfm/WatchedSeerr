@@ -1,10 +1,30 @@
+# Dependencies & build outputs
 node_modules
 .next
-.git
-data
 *.tsbuildinfo
 next-env.d.ts
+coverage
+
+# VCS & IDE
+.git
+.github
+.vscode
+.idea
+.agents
+.DS_Store
+
+# Runtime data & secrets
+data
 .env*
 !.env.example
-specs
+*.log
+
+# Docs & Docker files
+*.md
+LICENSE
 docs
+specs
+Dockerfile*
+.dockerignore
+docker-compose*.yml
+compose*.yaml
