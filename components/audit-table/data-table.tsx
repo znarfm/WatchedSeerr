@@ -637,20 +637,20 @@ export function DataTable({
         <div
           ref={metricsScrollRef}
           onScroll={updateMetricsFade}
-          className="flex touch-pan-x snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-6"
+          className="flex touch-pan-x snap-x snap-mandatory items-stretch gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-6"
         >
         <button
           id="stat-filter-total"
           type="button"
           aria-pressed={currentStatusFilter === "all"}
           onClick={() => handleCardClick("all")}
-          className="h-full min-w-36 shrink-0 cursor-pointer snap-start text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-w-0 sm:w-full"
+          className="flex h-auto min-w-44 shrink-0 cursor-pointer snap-start self-stretch text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:h-full sm:w-full sm:min-w-0"
         >
           <Card
             variant="stat"
             tone="default"
             active={currentStatusFilter === "all"}
-            className="h-full"
+            className="h-full w-full justify-between"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="muted">
@@ -675,13 +675,13 @@ export function DataTable({
           type="button"
           aria-pressed={currentStatusFilter === "safe"}
           onClick={() => handleCardClick("safe")}
-          className="h-full min-w-36 shrink-0 cursor-pointer snap-start text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-w-0 sm:w-full"
+          className="flex h-auto min-w-44 shrink-0 cursor-pointer snap-start self-stretch text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:h-full sm:w-full sm:min-w-0"
         >
           <Card
             variant="stat"
             tone="success"
             active={currentStatusFilter === "safe"}
-            className="h-full"
+            className="h-full w-full justify-between"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="success">
@@ -705,13 +705,13 @@ export function DataTable({
           type="button"
           aria-pressed={currentStatusFilter === "new"}
           onClick={() => handleCardClick("new")}
-          className="h-full min-w-36 shrink-0 cursor-pointer snap-start text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-w-0 sm:w-full"
+          className="flex h-auto min-w-44 shrink-0 cursor-pointer snap-start self-stretch text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:h-full sm:w-full sm:min-w-0"
         >
           <Card
             variant="stat"
             tone="info"
             active={currentStatusFilter === "new"}
-            className="h-full"
+            className="h-full w-full justify-between"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="info">
@@ -735,13 +735,13 @@ export function DataTable({
           type="button"
           aria-pressed={currentStatusFilter === "conflict"}
           onClick={() => handleCardClick("conflict")}
-          className="h-full min-w-36 shrink-0 cursor-pointer snap-start text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-w-0 sm:w-full"
+          className="flex h-auto min-w-44 shrink-0 cursor-pointer snap-start self-stretch text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:h-full sm:w-full sm:min-w-0"
         >
           <Card
             variant="stat"
             tone="warning"
             active={currentStatusFilter === "conflict"}
-            className="h-full"
+            className="h-full w-full justify-between"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="warning">
@@ -765,13 +765,13 @@ export function DataTable({
           type="button"
           aria-pressed={currentStatusFilter === "ghost"}
           onClick={() => handleCardClick("ghost")}
-          className="h-full min-w-36 shrink-0 cursor-pointer snap-start text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-w-0 sm:w-full"
+          className="flex h-auto min-w-44 shrink-0 cursor-pointer snap-start self-stretch text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:h-full sm:w-full sm:min-w-0"
         >
           <Card
             variant="stat"
             tone="danger"
             active={currentStatusFilter === "ghost"}
-            className="h-full"
+            className="h-full w-full justify-between"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="danger">
@@ -795,13 +795,13 @@ export function DataTable({
           type="button"
           aria-pressed={currentStatusFilter === "empty"}
           onClick={() => handleCardClick("empty")}
-          className="h-full min-w-36 shrink-0 cursor-pointer snap-start text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-w-0 sm:w-full"
+          className="flex h-auto min-w-44 shrink-0 cursor-pointer snap-start self-stretch text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:h-full sm:w-full sm:min-w-0"
         >
           <Card
             variant="stat"
             tone="special"
             active={currentStatusFilter === "empty"}
-            className="h-full"
+            className="h-full w-full justify-between"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="special">
