@@ -372,12 +372,12 @@ describe("Clickable Metric Cards & Table UX Seam", () => {
       )
     )
 
-    // Metric cards rendered in responsive 6-card grid
+    // Metric cards rendered in responsive 6-card strip/grid
     assert.ok(
-      html.includes(
-        "grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6"
-      ),
-      "Metric cards arranged in responsive grid"
+      html.includes("sm:grid-cols-3") &&
+        html.includes("lg:grid-cols-6") &&
+        html.includes("snap-x"),
+      "Metric cards arranged in mobile scroll strip + responsive desktop grid"
     )
 
     // Metric cards rendered as buttons with aria-pressed

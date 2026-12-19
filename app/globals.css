@@ -13,6 +13,7 @@
   --text-3xs: 0.625rem;
   --spacing-safe-top: calc(0.5rem + env(safe-area-inset-top, 0px));
   --spacing-safe-top-sm: calc(0.75rem + env(safe-area-inset-top, 0px));
+  --spacing-safe-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
   --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
   --color-status-special: var(--status-special);
   --color-status-danger: var(--status-danger);
@@ -121,7 +122,7 @@
   --status-warning: oklch(0.828 0.189 84.429);
   --status-info: oklch(0.746 0.16 232.661);
   --status-danger: oklch(0.712 0.194 13.428);
-  --status-special: oklch(0.76 0.14 200);
+  --status-special: oklch(0.74 0.19 302.321);
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 15%);
   --ring: oklch(0.542 0.034 322.5);

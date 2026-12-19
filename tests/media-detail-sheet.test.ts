@@ -213,14 +213,17 @@ describe("MediaDetailSheet Seam", () => {
 
     it("renders retention status banner for safe, new, conflict, and ghost", () => {
       const safeHtml = renderBody({ selectedItem: mockMovie })
-      assert.ok(safeHtml.includes(">safe<"), "Renders safe status")
+      assert.ok(safeHtml.includes(">Safe to Purge<"), "Renders safe status")
       assert.ok(
         safeHtml.includes("text-status-success"),
         "Success text for safe"
       )
 
       const conflictHtml = renderBody({ selectedItem: mockTvSeries })
-      assert.ok(conflictHtml.includes(">conflict<"), "Renders conflict status")
+      assert.ok(
+        conflictHtml.includes(">Active Conflict<"),
+        "Renders conflict status"
+      )
       assert.ok(
         conflictHtml.includes("text-status-warning"),
         "Warning text for conflict"
@@ -233,7 +236,7 @@ describe("MediaDetailSheet Seam", () => {
           conflictReason: "Newly added",
         },
       })
-      assert.ok(newHtml.includes(">new<"), "Renders new status")
+      assert.ok(newHtml.includes(">New / Unwatched<"), "Renders new status")
       assert.ok(newHtml.includes("bg-status-info/10"), "Info styling for new")
 
       const ghostHtml = renderBody({
@@ -243,7 +246,7 @@ describe("MediaDetailSheet Seam", () => {
           conflictReason: "No media file found",
         },
       })
-      assert.ok(ghostHtml.includes(">ghost<"), "Renders ghost status")
+      assert.ok(ghostHtml.includes(">Ghost Request<"), "Renders ghost status")
       assert.ok(
         ghostHtml.includes("text-status-danger"),
         "Danger styling for ghost"
@@ -358,9 +361,27 @@ describe("MediaDetailSheet Seam", () => {
         "Whitelist button remains when disableDelete is true"
       )
 
+      const whitelistedLockedHtml = renderBody({
+        selectedItem: {
+          ...mockTvSeries,
+          isWhitelisted: true,
+        },
+      })
+      assert.ok(
+        whitelistedLockedHtml.includes("Whitelisted (Locked)"),
+        "Purge button locks when item is whitelisted"
+      )
+      assert.ok(
+        whitelistedLockedHtml.includes(
+          "Whitelisted — remove whitelist to purge"
+        ),
+        "Button tooltip explains whitelist lock"
+      )
+
       const emptySeriesHtml = renderBody({
         selectedItem: {
           ...mockTvSeries,
+          isWhitelisted: false,
           sizeBytes: 0,
         },
       })
@@ -455,17 +476,15 @@ describe("Route-Level Skeleton Loaders Seam", () => {
   it("renders Audit Queue route skeleton (app/loading.tsx) with 6 metric cards, toolbar, and 10 rows", () => {
     const html = renderToStaticMarkup(React.createElement(Loading))
 
-    // 6 metric card grid
+    // 6 metric card strip/grid
     assert.ok(
-      html.includes(
-        "grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6"
-      ),
-      "Contains 6-card responsive metric grid"
+      html.includes("sm:grid-cols-3") && html.includes("lg:grid-cols-6"),
+      "Contains 6-card responsive metric strip/grid"
     )
 
     // Toolbar skeleton
     assert.ok(
-      html.includes("w-full sm:w-64"),
+      html.includes("h-8 w-64") && html.includes("h-8 flex-1"),
       "Contains responsive search skeleton"
     )
 

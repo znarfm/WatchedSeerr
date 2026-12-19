@@ -22,6 +22,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -44,12 +46,19 @@ import {
   MediaDetailSheet,
   type DeleteTarget,
 } from "@/components/media-detail-sheet"
-import { auditTableFeatures, columns, type TableMeta } from "./columns"
+import {
+  auditTableFeatures,
+  AuditPosterThumb,
+  columns,
+  type TableMeta,
+} from "./columns"
 import { toggleWhitelistAction, getSeriesEpisodesAction } from "@/lib/actions"
 import { useAuditRefresh } from "@/lib/hooks/use-audit-refresh"
 import {
+  buildPosterProxyUrl,
   deriveRequesterOptions,
   formatItemCount,
+  formatMediaSize,
   isDeleteDisabled,
   buildEpisodeSubRows,
   isEmptySeries,
@@ -66,6 +75,7 @@ import {
   IconUser,
   IconPlayerPlay,
   IconBookmark,
+  IconBookmarkFilled,
   IconBookmarkOff,
   IconCheck,
   IconSparkles,
@@ -73,6 +83,11 @@ import {
   IconGhost,
   IconDatabase,
   IconFilter,
+  IconX,
+  IconTrash,
+  IconClock,
+  IconArrowUp,
+  IconArrowDown,
 } from "@tabler/icons-react"
 import {
   Drawer,
@@ -94,6 +109,14 @@ export interface MetricCounts {
   emptySeries: number
 }
 
+export interface MetricSizes {
+  totalBytes: number
+  safeBytes: number
+  newBytes: number
+  conflictBytes: number
+  ghostBytes: number
+}
+
 export function computeMetricCounts(items: AuditMediaItem[]): MetricCounts {
   let safe = 0
   let newCount = 0
@@ -113,6 +136,24 @@ export function computeMetricCounts(items: AuditMediaItem[]): MetricCounts {
     else if (item.conflictStatus === "ghost") ghost++
   }
   return { total, safe, newCount, conflict, ghost, emptySeries }
+}
+
+export function computeMetricSizes(items: AuditMediaItem[]): MetricSizes {
+  let totalBytes = 0
+  let safeBytes = 0
+  let newBytes = 0
+  let conflictBytes = 0
+  let ghostBytes = 0
+  for (const item of items) {
+    if (isEmptySeries(item)) continue
+    const bytes = item.sizeBytes ?? 0
+    totalBytes += bytes
+    if (item.conflictStatus === "safe") safeBytes += bytes
+    else if (item.conflictStatus === "new") newBytes += bytes
+    else if (item.conflictStatus === "conflict") conflictBytes += bytes
+    else if (item.conflictStatus === "ghost") ghostBytes += bytes
+  }
+  return { totalBytes, safeBytes, newBytes, conflictBytes, ghostBytes }
 }
 
 export function isSearchShortcut(e: {
@@ -141,12 +182,60 @@ export function resolveStatusCardClick(
   return currentFilter === clickedCard ? undefined : clickedCard
 }
 
+interface AuditSearchParams {
+  q?: string
+  status?: string
+  type?: string
+  requester?: string
+  whitelisted?: string
+  sort?: string
+  dir?: string
+  page?: string
+}
+
 interface DataTableProps {
   initialData: AuditMediaItem[]
   disableDelete?: boolean
+  initialSearchParams?: AuditSearchParams
 }
 
-export function DataTable({ initialData, disableDelete }: DataTableProps) {
+function parseInitialStatusFilter(
+  status?: string
+): StatusFilterOption | "all" {
+  if (
+    status === "safe" ||
+    status === "new" ||
+    status === "conflict" ||
+    status === "ghost" ||
+    status === "empty"
+  ) {
+    return status
+  }
+  return "all"
+}
+
+function parseInitialColumnFilters(
+  params?: AuditSearchParams
+): ColumnFiltersState {
+  if (!params) return []
+  const next: ColumnFiltersState = []
+  if (params.type === "movie" || params.type === "tv") {
+    next.push({ id: "mediaType", value: params.type })
+  }
+  if (params.requester) {
+    next.push({ id: "requester", value: params.requester })
+  }
+  if (params.whitelisted === "whitelisted" || params.whitelisted === "unprotected") {
+    next.push({ id: "whitelisted", value: params.whitelisted })
+  }
+  return next
+}
+
+export function DataTable({
+  initialData,
+  disableDelete,
+  initialSearchParams,
+}: DataTableProps) {
   const effectiveDisableDelete = disableDelete ?? isDeleteDisabled()
 
   const [data, setData] = React.useState<AuditMediaItem[]>(initialData)
@@ -156,19 +245,35 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
     setPrevInitialData(initialData)
     setData(initialData)
   }
-  const [sorting, setSorting] = React.useState<SortingState>([])
+  const [sorting, setSorting] = React.useState<SortingState>(() =>
+    initialSearchParams?.sort
+      ? [
+          {
+            id: initialSearchParams.sort,
+            desc: initialSearchParams.dir === "desc",
+          },
+        ]
+      : []
+  )
   const [currentStatusFilter, setCurrentStatusFilter] = React.useState<
     StatusFilterOption | "all"
-  >("all")
+  >(() => parseInitialStatusFilter(initialSearchParams?.status))
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    []
+    () => parseInitialColumnFilters(initialSearchParams)
   )
-  const [globalFilter, setGlobalFilter] = React.useState("")
+  const [globalFilter, setGlobalFilter] = React.useState(
+    () => initialSearchParams?.q ?? ""
+  )
   const [rowSelection, setRowSelection] = React.useState({})
   const [expanded, setExpanded] = React.useState<ExpandedState>({})
-  const [pagination, setPagination] = React.useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 25,
+  const [pagination, setPagination] = React.useState<PaginationState>(() => {
+    const parsed = initialSearchParams?.page
+      ? Number.parseInt(initialSearchParams.page, 10)
+      : NaN
+    return {
+      pageIndex: !Number.isNaN(parsed) && parsed >= 1 ? parsed - 1 : 0,
+      pageSize: 25,
+    }
   })
   const [loadingEpisodes, setLoadingEpisodes] = React.useState<
     Record<string, boolean>
@@ -209,7 +314,40 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
 
   useTableShortcuts(searchInputRef, handleRefresh)
 
+  React.useEffect(() => {
+    if (typeof window === "undefined") return
+    const params = new URLSearchParams()
+    if (globalFilter.trim()) params.set("q", globalFilter.trim())
+    if (currentStatusFilter !== "all")
+      params.set("status", currentStatusFilter)
+    for (const f of columnFilters) {
+      if (f.id === "mediaType" && f.value) params.set("type", String(f.value))
+      if (f.id === "requester" && f.value)
+        params.set("requester", String(f.value))
+      if (f.id === "whitelisted" && f.value)
+        params.set("whitelisted", String(f.value))
+    }
+    if (sorting.length > 0) {
+      params.set("sort", sorting[0].id)
+      params.set("dir", sorting[0].desc ? "desc" : "asc")
+    }
+    if (pagination.pageIndex > 0)
+      params.set("page", String(pagination.pageIndex + 1))
+    const qs = params.toString()
+    const nextUrl = qs
+      ? `${window.location.pathname}?${qs}`
+      : window.location.pathname
+    window.history.replaceState(null, "", nextUrl)
+  }, [
+    globalFilter,
+    currentStatusFilter,
+    columnFilters,
+    sorting,
+    pagination.pageIndex,
+  ])
+
   const metricCounts = React.useMemo(() => computeMetricCounts(data), [data])
+  const metricSizes = React.useMemo(() => computeMetricSizes(data), [data])
 
   const { uniqueRequesters, hasUnrequested } = React.useMemo(
     () => deriveRequesterOptions(data),
@@ -249,9 +387,16 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           })
         } catch {}
       } else {
+        const errVal =
+          "error" in res && res.error
+            ? typeof res.error === "string"
+              ? res.error
+              : JSON.stringify(res.error)
+            : undefined
         try {
           toast.add({
             title: "Whitelist Update Failed",
+            description: errVal,
             type: "error",
           })
         } catch {}
@@ -265,6 +410,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
     episodeFileId?: number
   ) => {
     if (effectiveDisableDelete) return
+    if (target === "all" && item.isWhitelisted) return
     setDeleteCandidate({ item, target, episodeFileId })
   }
 
@@ -319,7 +465,41 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               : i
           )
         )
+      } else {
+        try {
+          toast.add({
+            title: "Failed to Load Episodes",
+            description:
+              "error" in res && typeof res.error === "string"
+                ? res.error
+                : `Could not load episodes for ${item.title}.`,
+            type: "error",
+          })
+        } catch {}
+        setExpanded((prev) => {
+          if (typeof prev !== "object" || prev === null) return prev
+          const next = { ...prev }
+          delete next[item.id]
+          return next
+        })
       }
+    } catch (err: unknown) {
+      try {
+        toast.add({
+          title: "Failed to Load Episodes",
+          description:
+            err instanceof Error
+              ? err.message
+              : `Could not load episodes for ${item.title}.`,
+          type: "error",
+        })
+      } catch {}
+      setExpanded((prev) => {
+        if (typeof prev !== "object" || prev === null) return prev
+        const next = { ...prev }
+        delete next[item.id]
+        return next
+      })
     } finally {
       setLoadingEpisodes((prev) => ({ ...prev, [item.id]: false }))
     }
@@ -414,21 +594,63 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
     searchInputRef.current?.focus()
   }
 
+  const metricsScrollRef = React.useRef<HTMLDivElement>(null)
+  const [metricsFade, setMetricsFade] = React.useState({
+    left: false,
+    right: true,
+  })
+
+  const updateMetricsFade = React.useCallback(() => {
+    const el = metricsScrollRef.current
+    if (!el) return
+    const left = el.scrollLeft > 4
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4
+    setMetricsFade((prev) =>
+      prev.left === left && prev.right === right ? prev : { left, right }
+    )
+  }, [])
+
+  React.useEffect(() => {
+    updateMetricsFade()
+    window.addEventListener("resize", updateMetricsFade)
+    return () => window.removeEventListener("resize", updateMetricsFade)
+  }, [updateMetricsFade])
+
   return (
     <div className="space-y-4">
       {/* Metric Summary Cards */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+      <div className="relative">
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-linear-to-r from-background to-transparent transition-opacity duration-150 sm:hidden",
+            metricsFade.left ? "opacity-100" : "opacity-0"
+          )}
+        />
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-linear-to-l from-background to-transparent transition-opacity duration-150 sm:hidden",
+            metricsFade.right ? "opacity-100" : "opacity-0"
+          )}
+        />
+        <div
+          ref={metricsScrollRef}
+          onScroll={updateMetricsFade}
+          className="flex touch-pan-x snap-x snap-mandatory items-stretch gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-6"
+        >
         <button
           id="stat-filter-total"
           type="button"
           aria-pressed={currentStatusFilter === "all"}
           onClick={() => handleCardClick("all")}
-          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="flex h-auto min-w-44 shrink-0 cursor-pointer snap-start self-stretch text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:h-full sm:w-full sm:min-w-0"
         >
           <Card
             variant="stat"
             tone="default"
             active={currentStatusFilter === "all"}
+            className="h-full w-full justify-between"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="muted">
@@ -437,9 +659,13 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               <IconDatabase className="size-3.5 text-muted-foreground" />
             </CardHeader>
             <CardContent variant="stat">
-              <span className="font-mono text-2xl font-bold">
+              <div className="font-mono text-2xl font-bold">
                 {metricCounts.total}
-              </span>
+              </div>
+              <div className="mt-0.5 font-mono text-3xs text-muted-foreground tabular-nums">
+                {formatMediaSize(metricSizes.totalBytes) || "0 MB"}
+                {metricCounts.emptySeries > 0 ? " · excl. empty" : ""}
+              </div>
             </CardContent>
           </Card>
         </button>
@@ -449,12 +675,13 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           type="button"
           aria-pressed={currentStatusFilter === "safe"}
           onClick={() => handleCardClick("safe")}
-          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="flex h-auto min-w-44 shrink-0 cursor-pointer snap-start self-stretch text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:h-full sm:w-full sm:min-w-0"
         >
           <Card
             variant="stat"
             tone="success"
             active={currentStatusFilter === "safe"}
+            className="h-full w-full justify-between"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="success">
@@ -463,9 +690,12 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               <IconCheck className="size-3.5 text-status-success" />
             </CardHeader>
             <CardContent variant="stat">
-              <span className="font-mono text-2xl font-bold text-status-success">
+              <div className="font-mono text-2xl font-bold text-status-success">
                 {metricCounts.safe}
-              </span>
+              </div>
+              <div className="mt-0.5 font-mono text-3xs text-status-success/80 tabular-nums">
+                {formatMediaSize(metricSizes.safeBytes) || "0 MB"}
+              </div>
             </CardContent>
           </Card>
         </button>
@@ -475,12 +705,13 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           type="button"
           aria-pressed={currentStatusFilter === "new"}
           onClick={() => handleCardClick("new")}
-          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="flex h-auto min-w-44 shrink-0 cursor-pointer snap-start self-stretch text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:h-full sm:w-full sm:min-w-0"
         >
           <Card
             variant="stat"
             tone="info"
             active={currentStatusFilter === "new"}
+            className="h-full w-full justify-between"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="info">
@@ -489,9 +720,12 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               <IconSparkles className="size-3.5 text-status-info" />
             </CardHeader>
             <CardContent variant="stat">
-              <span className="font-mono text-2xl font-bold text-status-info">
+              <div className="font-mono text-2xl font-bold text-status-info">
                 {metricCounts.newCount}
-              </span>
+              </div>
+              <div className="mt-0.5 font-mono text-3xs text-status-info/80 tabular-nums">
+                {formatMediaSize(metricSizes.newBytes) || "0 MB"}
+              </div>
             </CardContent>
           </Card>
         </button>
@@ -501,12 +735,13 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           type="button"
           aria-pressed={currentStatusFilter === "conflict"}
           onClick={() => handleCardClick("conflict")}
-          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="flex h-auto min-w-44 shrink-0 cursor-pointer snap-start self-stretch text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:h-full sm:w-full sm:min-w-0"
         >
           <Card
             variant="stat"
             tone="warning"
             active={currentStatusFilter === "conflict"}
+            className="h-full w-full justify-between"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="warning">
@@ -515,9 +750,12 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               <IconAlertTriangle className="size-3.5 text-status-warning" />
             </CardHeader>
             <CardContent variant="stat">
-              <span className="font-mono text-2xl font-bold text-status-warning">
+              <div className="font-mono text-2xl font-bold text-status-warning">
                 {metricCounts.conflict}
-              </span>
+              </div>
+              <div className="mt-0.5 font-mono text-3xs text-status-warning/80 tabular-nums">
+                {formatMediaSize(metricSizes.conflictBytes) || "0 MB"}
+              </div>
             </CardContent>
           </Card>
         </button>
@@ -527,12 +765,13 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           type="button"
           aria-pressed={currentStatusFilter === "ghost"}
           onClick={() => handleCardClick("ghost")}
-          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="flex h-auto min-w-44 shrink-0 cursor-pointer snap-start self-stretch text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:h-full sm:w-full sm:min-w-0"
         >
           <Card
             variant="stat"
             tone="danger"
             active={currentStatusFilter === "ghost"}
+            className="h-full w-full justify-between"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="danger">
@@ -541,9 +780,12 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               <IconGhost className="size-3.5 text-status-danger" />
             </CardHeader>
             <CardContent variant="stat">
-              <span className="font-mono text-2xl font-bold text-status-danger">
+              <div className="font-mono text-2xl font-bold text-status-danger">
                 {metricCounts.ghost}
-              </span>
+              </div>
+              <div className="mt-0.5 font-mono text-3xs text-status-danger/80 tabular-nums">
+                {formatMediaSize(metricSizes.ghostBytes) || "0 MB"}
+              </div>
             </CardContent>
           </Card>
         </button>
@@ -553,12 +795,13 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           type="button"
           aria-pressed={currentStatusFilter === "empty"}
           onClick={() => handleCardClick("empty")}
-          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="flex h-auto min-w-44 shrink-0 cursor-pointer snap-start self-stretch text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:h-full sm:w-full sm:min-w-0"
         >
           <Card
             variant="stat"
             tone="special"
             active={currentStatusFilter === "empty"}
+            className="h-full w-full justify-between"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="special">
@@ -567,12 +810,16 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               <IconDeviceTv className="size-3.5 text-status-special" />
             </CardHeader>
             <CardContent variant="stat">
-              <span className="font-mono text-2xl font-bold text-status-special">
+              <div className="font-mono text-2xl font-bold text-status-special">
                 {metricCounts.emptySeries}
-              </span>
+              </div>
+              <div className="mt-0.5 font-mono text-3xs text-status-special/80 tabular-nums">
+                No local files
+              </div>
             </CardContent>
           </Card>
         </button>
+        </div>
       </div>
 
       <Separator />
@@ -613,7 +860,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                   aria-label="Clear search"
                   className="absolute top-1/2 right-2 -translate-y-1/2"
                 >
-                  <Kbd size="xs">Esc</Kbd>
+                  <IconX className="size-3.5" />
                 </Button>
               )}
             </div>
@@ -670,12 +917,12 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                   render={
                     <Button
                       id="audit-filters-drawer-trigger"
-                      variant={isFiltered ? "default" : "outline"}
+                      variant={activeFilterCount > 0 ? "default" : "outline"}
                     >
                       <IconFilter className="size-3.5" />
                       <span>Filters</span>
                       {activeFilterCount > 0 && (
-                        <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-background text-3xs leading-none font-bold text-foreground tabular-nums">
+                        <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-none bg-background text-3xs leading-none font-bold text-foreground tabular-nums">
                           {activeFilterCount}
                         </span>
                       )}
@@ -836,6 +1083,89 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                         </SelectContent>
                       </Select>
                     </div>
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="audit-sort-mobile"
+                        className="text-xs font-medium text-muted-foreground"
+                      >
+                        Sort By
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <Select
+                          value={sorting[0]?.id ?? "default"}
+                          onValueChange={(val) => {
+                            if (!val || val === "default") {
+                              setSorting([])
+                            } else {
+                              setSorting([
+                                { id: val, desc: sorting[0]?.desc ?? false },
+                              ])
+                            }
+                            setPagination((prev) => ({ ...prev, pageIndex: 0 }))
+                          }}
+                        >
+                          <SelectTrigger
+                            id="audit-sort-mobile"
+                            size="lg"
+                            surface="background"
+                            className="flex-1"
+                          >
+                            <SelectValue placeholder="Default Order">
+                              {(val) =>
+                                val === "title"
+                                  ? "Title"
+                                  : val === "size"
+                                    ? "Size"
+                                    : val === "inactive"
+                                      ? "Inactive"
+                                      : val === "progress"
+                                        ? "Progress"
+                                        : val === "requested"
+                                          ? "Requested"
+                                          : val === "status"
+                                            ? "Status"
+                                            : "Default Order"
+                              }
+                            </SelectValue>
+                          </SelectTrigger>
+                          <SelectContent alignItemWithTrigger={false}>
+                            <SelectItem value="default">
+                              Default Order
+                            </SelectItem>
+                            <SelectItem value="title">Title</SelectItem>
+                            <SelectItem value="size">Size</SelectItem>
+                            <SelectItem value="inactive">Inactive</SelectItem>
+                            <SelectItem value="progress">Progress</SelectItem>
+                            <SelectItem value="requested">Requested</SelectItem>
+                            <SelectItem value="status">Status</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon-lg"
+                          disabled={sorting.length === 0}
+                          aria-label={
+                            sorting[0]?.desc
+                              ? "Sort descending (switch to ascending)"
+                              : "Sort ascending (switch to descending)"
+                          }
+                          onClick={() => {
+                            if (sorting.length === 0) return
+                            setSorting([
+                              { id: sorting[0].id, desc: !sorting[0].desc },
+                            ])
+                          }}
+                        >
+                          {sorting[0]?.desc ? (
+                            <IconArrowDown className="size-4" />
+                          ) : (
+                            <IconArrowUp className="size-4" />
+                          )}
+                        </Button>
+                      </div>
+                    </div>
                     <DrawerClose
                       render={
                         <Button
@@ -887,7 +1217,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               <IconSearch className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground" />
               <div className="pointer-events-none absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-0.5">
                 {globalFilter ? (
-                  <Kbd size="xs">Esc</Kbd>
+                  <IconX className="size-3.5" />
                 ) : (
                   <KbdGroup>
                     <Kbd size="xs">Ctrl</Kbd>
@@ -1042,6 +1372,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                   size="xs"
                   onClick={handleResetFilters}
                 >
+                  <IconX className="mr-1 size-3.5" />
                   Reset
                 </Button>
               )}
@@ -1081,6 +1412,15 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                     {want ? "Whitelist" : "Unwhitelist"}
                   </Button>
                 ))}
+                <Button
+                  type="button"
+                  variant="ghost-muted"
+                  size="xs"
+                  onClick={() => table.resetRowSelection()}
+                >
+                  <IconX className="mr-0.5 size-3" />
+                  Clear
+                </Button>
               </>
             )}
             <Tooltip>
@@ -1119,25 +1459,248 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
         </div>
       </div>
 
-      {/* TanStack Data Table */}
-      <div className="border border-border">
+      {/* Mobile Card List (zero horizontal scroll) */}
+      <div className="divide-y divide-border border border-border sm:hidden">
+        {isRefreshing ? (
+          Array.from({ length: 6 }).map((_, idx) => (
+            <div
+              key={`mobile-skeleton-${idx}`}
+              className="flex items-start gap-2.5 p-3"
+            >
+              <Skeleton className="size-4 shrink-0" />
+              <Skeleton className="size-10 shrink-0" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+                <Skeleton className="h-1 w-full" />
+              </div>
+            </div>
+          ))
+        ) : table.getRowModel().rows.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-2 p-6 text-center text-xs">
+            <span className="text-muted-foreground">
+              {isFiltered
+                ? "No media matches the active filters."
+                : "No audited media found."}
+            </span>
+            {isFiltered && (
+              <Button
+                type="button"
+                variant="outline"
+                size="xs"
+                onClick={handleResetFilters}
+              >
+                <IconX className="mr-1 size-3" />
+                Reset filters
+              </Button>
+            )}
+          </div>
+        ) : (
+          table
+            .getRowModel()
+            .rows.filter((row) => row.depth === 0)
+            .map((row) => {
+              const item = row.original
+              const isSelected = row.getIsSelected()
+              const isDeleteBlocked =
+                isEmptySeries(item) || item.isWhitelisted
+              const statusBadge = isEmptySeries(item) ? (
+                <Badge variant="special" size="xs">
+                  <IconDeviceTv className="size-3" /> Empty
+                </Badge>
+              ) : item.conflictStatus === "safe" ? (
+                <Badge variant="success" size="xs">
+                  <IconCheck className="size-3" /> Safe
+                </Badge>
+              ) : item.conflictStatus === "new" ? (
+                <Badge variant="info" size="xs">
+                  <IconSparkles className="size-3" /> New
+                </Badge>
+              ) : item.conflictStatus === "conflict" ? (
+                <Badge variant="warning" size="xs">
+                  <IconAlertTriangle className="size-3" /> Conflict
+                </Badge>
+              ) : (
+                <Badge variant="danger" size="xs">
+                  <IconGhost className="size-3" /> Ghost
+                </Badge>
+              )
+              const metaParts = [
+                formatMediaSize(item.sizeBytes) || null,
+                item.quality || null,
+                item.requester.username || "Unrequested",
+              ].filter(Boolean)
+
+              return (
+                <div
+                  key={`mobile-${row.id}`}
+                  data-state={isSelected ? "selected" : undefined}
+                  onClick={() => setSelectedItem(item)}
+                  className={cn(
+                    "flex flex-col gap-2 bg-background p-3 transition-colors active:bg-muted/60",
+                    isSelected && "bg-muted/40"
+                  )}
+                >
+                  <div className="flex items-start gap-2.5">
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex min-h-9 min-w-7 shrink-0 items-center justify-center"
+                    >
+                      <Checkbox
+                        checked={isSelected}
+                        onCheckedChange={(checked) =>
+                          row.toggleSelected(!!checked)
+                        }
+                        aria-label={`Select ${item.title}`}
+                      />
+                    </div>
+                    <AuditPosterThumb
+                      src={buildPosterProxyUrl(item)}
+                      title={item.title}
+                      mediaType={item.mediaType}
+                    />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-xs font-medium text-foreground">
+                            {item.title}
+                          </div>
+                          {item.year && (
+                            <span className="font-mono text-3xs text-muted-foreground">
+                              {item.year}
+                            </span>
+                          )}
+                        </div>
+                        {statusBadge}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-3xs text-muted-foreground tabular-nums">
+                        {metaParts.map((part, idx) => (
+                          <React.Fragment key={idx}>
+                            {idx > 0 && <span aria-hidden="true">·</span>}
+                            <span>{part}</span>
+                          </React.Fragment>
+                        ))}
+                        {item.daysSinceLastPlayed !== null &&
+                          item.daysSinceLastPlayed !== undefined && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="inline-flex items-center gap-0.5">
+                                <IconClock className="size-2.5" />
+                                {item.daysSinceLastPlayed}d
+                              </span>
+                            </>
+                          )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pl-9">
+                    <div className="min-w-0 flex-1">
+                      {item.requester.username ? (
+                        <div className="space-y-1">
+                          <div className="flex justify-between text-3xs text-muted-foreground">
+                            <span className="capitalize">
+                              {item.requesterState.status.replace("_", " ")}
+                            </span>
+                            <span className="font-mono tabular-nums">
+                              {item.requesterState.progressPercent}%
+                            </span>
+                          </div>
+                          <Progress
+                            value={item.requesterState.progressPercent}
+                            className="h-1"
+                          />
+                        </div>
+                      ) : (
+                        <span className="text-3xs text-muted-foreground">
+                          No requester progress
+                        </span>
+                      )}
+                    </div>
+                    <div
+                      className="flex shrink-0 items-center gap-1"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="size-9"
+                        aria-label={
+                          item.isWhitelisted
+                            ? "Remove whitelist"
+                            : "Add to whitelist"
+                        }
+                        aria-disabled={isPending}
+                        onClick={() => {
+                          if (!isPending) handleToggleWhitelist(item)
+                        }}
+                      >
+                        {item.isWhitelisted ? (
+                          <IconBookmarkFilled className="size-4 text-status-warning" />
+                        ) : (
+                          <IconBookmark className="size-4" />
+                        )}
+                      </Button>
+                      {!effectiveDisableDelete && (
+                        <Button
+                          size="icon"
+                          variant="ghost-danger"
+                          className="size-9"
+                          disabled={isDeleteBlocked}
+                          aria-label={
+                            item.isWhitelisted
+                              ? "Whitelisted — remove whitelist to purge"
+                              : isEmptySeries(item)
+                                ? "No files to delete (monitored in Sonarr)"
+                                : "Delete media"
+                          }
+                          onClick={() => {
+                            if (!isPending && !isDeleteBlocked) {
+                              handleDelete(item, "all")
+                            }
+                          }}
+                        >
+                          <IconTrash className="size-4" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )
+            })
+        )}
+      </div>
+
+      {/* Desktop TanStack Data Table */}
+      <div className="hidden overflow-x-auto border border-border sm:block">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    className={header.column.columnDef.meta?.className}
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
-                  </TableHead>
-                ))}
+                {headerGroup.headers.map((header) => {
+                  const sorted = header.column.getIsSorted()
+                  const ariaSort = header.column.getCanSort()
+                    ? sorted === "asc"
+                      ? "ascending"
+                      : sorted === "desc"
+                        ? "descending"
+                        : "none"
+                    : undefined
+                  return (
+                    <TableHead
+                      key={header.id}
+                      aria-sort={ariaSort}
+                      className={header.column.columnDef.meta?.className}
+                    >
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
+                    </TableHead>
+                  )
+                })}
               </TableRow>
             ))}
           </TableHeader>
@@ -1163,8 +1726,28 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               ))
             ) : table.getRowModel().rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={columns.length} padding="empty">
-                  No matching media.
+                <TableCell
+                  colSpan={table.getVisibleFlatColumns().length}
+                  padding="empty"
+                >
+                  <div className="flex flex-col items-center justify-center gap-2 py-2">
+                    <span className="text-muted-foreground">
+                      {isFiltered
+                        ? "No media matches the active filters."
+                        : "No audited media found."}
+                    </span>
+                    {isFiltered && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        onClick={handleResetFilters}
+                      >
+                        <IconX className="mr-1 size-3" />
+                        Reset filters
+                      </Button>
+                    )}
+                  </div>
                 </TableCell>
               </TableRow>
             ) : (
@@ -1212,9 +1795,56 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
         </Table>
       </div>
 
+      {/* Sticky Mobile Bulk Selection Bar (thumb zone) */}
+      {table.getFilteredSelectedRowModel().rows.length > 0 && (
+        <div className="sticky bottom-2 z-30 flex flex-wrap items-center justify-between gap-2 border border-border bg-background/95 px-2.5 pt-2 pb-safe-bottom backdrop-blur sm:hidden">
+          <Badge variant="secondary" mono>
+            {table.getFilteredSelectedRowModel().rows.length} selected
+          </Badge>
+          <div className="flex items-center gap-1.5">
+            {([true, false] as const).map((want) => (
+              <Button
+                key={`mobile-bulk-${String(want)}`}
+                variant="outline"
+                size="sm"
+                aria-disabled={isPending}
+                aria-busy={isPending}
+                onClick={() => {
+                  if (isPending) return
+                  table
+                    .getFilteredSelectedRowModel()
+                    .rows.filter(
+                      (r) =>
+                        r.depth === 0 && !!r.original.isWhitelisted !== want
+                    )
+                    .forEach((r) => handleToggleWhitelist(r.original))
+                  table.resetRowSelection()
+                }}
+              >
+                {want ? (
+                  <IconBookmark className="size-3.5 text-status-warning" />
+                ) : (
+                  <IconBookmarkOff className="size-3.5" />
+                )}
+                {want ? "Whitelist" : "Unwhitelist"}
+              </Button>
+            ))}
+            <Button
+              type="button"
+              variant="ghost-muted"
+              size="icon-sm"
+              aria-label="Clear selection"
+              onClick={() => table.resetRowSelection()}
+            >
+              <IconX className="size-4" />
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* Pagination Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-muted-foreground">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col gap-2.5 px-1 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-start">
           <div className="font-mono tabular-nums">
             Page {table.state.pagination.pageIndex + 1} of{" "}
             {Math.max(1, table.getPageCount())} (
@@ -1233,7 +1863,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               aria-label="Rows per page"
               className="w-24"
             >
-              <SelectValue />
+              <SelectValue>{(val) => `${val} / page`}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="10">10 / page</SelectItem>
@@ -1243,11 +1873,12 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center sm:gap-1.5">
           <Button
             id="audit-pagination-prev"
             variant="outline"
-            size="xs"
+            size="sm"
+            className="w-full sm:w-auto"
             aria-disabled={!table.getCanPreviousPage()}
             onClick={() => {
               if (table.getCanPreviousPage()) table.previousPage()
@@ -1258,7 +1889,8 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           <Button
             id="audit-pagination-next"
             variant="outline"
-            size="xs"
+            size="sm"
+            className="w-full sm:w-auto"
             aria-disabled={!table.getCanNextPage()}
             onClick={() => {
               if (table.getCanNextPage()) table.nextPage()

@@ -36,6 +36,7 @@ import {
   buildPosterProxyUrl,
   cn,
   formatMediaSize,
+  getStatusLabel,
   getUserInitials,
   isDeleteDisabled,
   buildEpisodeSubRows,
@@ -259,7 +260,7 @@ export function MediaDetailSheetBody({
               href={links.jellyfin}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+              className="inline-flex min-h-8 items-center gap-1.5 border border-border bg-muted/40 px-2 py-1 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-h-0 sm:py-0.5"
             >
               <img src="/jellyfin.svg" alt="" className="size-3.5 shrink-0" />
               <span>Jellyfin</span>
@@ -271,7 +272,7 @@ export function MediaDetailSheetBody({
               href={links.seerr}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+              className="inline-flex min-h-8 items-center gap-1.5 border border-border bg-muted/40 px-2 py-1 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-h-0 sm:py-0.5"
             >
               <img src="/seerr.svg" alt="" className="size-3.5 shrink-0" />
               <span>Seerr</span>
@@ -283,7 +284,7 @@ export function MediaDetailSheetBody({
               href={links.arr}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+              className="inline-flex min-h-8 items-center gap-1.5 border border-border bg-muted/40 px-2 py-1 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-h-0 sm:py-0.5"
             >
               <img src="/radarr.svg" alt="" className="size-3.5 shrink-0" />
               <span>Radarr</span>
@@ -295,7 +296,7 @@ export function MediaDetailSheetBody({
               href={links.arr}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+              className="inline-flex min-h-8 items-center gap-1.5 border border-border bg-muted/40 px-2 py-1 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-h-0 sm:py-0.5"
             >
               <img src="/sonarr.svg" alt="" className="size-3.5 shrink-0" />
               <span>Sonarr</span>
@@ -307,7 +308,7 @@ export function MediaDetailSheetBody({
               href={links.imdb}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+              className="inline-flex min-h-8 items-center gap-1.5 border border-border bg-muted/40 px-2 py-1 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-h-0 sm:py-0.5"
             >
               <img src="/imdb.svg" alt="" className="size-3.5 shrink-0" />
               <span>IMDb</span>
@@ -319,7 +320,7 @@ export function MediaDetailSheetBody({
               href={links.letterboxd}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 border border-border bg-muted/40 px-2 py-0.5 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+              className="inline-flex min-h-8 items-center gap-1.5 border border-border bg-muted/40 px-2 py-1 text-2xs font-medium text-foreground transition-colors hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-h-0 sm:py-0.5"
             >
               <img src="/letterboxd.svg" alt="" className="size-3.5 shrink-0" />
               <span>Letterboxd</span>
@@ -369,7 +370,11 @@ export function MediaDetailSheetBody({
         {/* Retention Status Banner */}
         <div className={cn("border p-3 text-xs", statusBannerClass)}>
           <span className="mb-1 block font-semibold tracking-wider uppercase">
-            {selectedItem.conflictStatus}
+            {getStatusLabel(
+              isEmptySeries(selectedItem)
+                ? "empty"
+                : selectedItem.conflictStatus
+            )}
           </span>
           {selectedItem.conflictReason}
         </div>
@@ -499,19 +504,35 @@ export function MediaDetailSheetBody({
           <Button
             variant="destructive"
             size="sm"
-            disabled={isEmptySeries(selectedItem)}
+            disabled={isEmptySeries(selectedItem) || selectedItem.isWhitelisted}
             aria-busy={isPending}
-            aria-disabled={isPending}
+            aria-disabled={
+              isPending ||
+              isEmptySeries(selectedItem) ||
+              selectedItem.isWhitelisted
+            }
             onClick={() => {
-              if (!isPending) onPurge?.()
+              if (
+                !isPending &&
+                !isEmptySeries(selectedItem) &&
+                !selectedItem.isWhitelisted
+              ) {
+                onPurge?.()
+              }
             }}
             title={
-              isEmptySeries(selectedItem)
-                ? "No files to delete; monitored in Sonarr"
-                : undefined
+              selectedItem.isWhitelisted
+                ? "Whitelisted — remove whitelist to purge"
+                : isEmptySeries(selectedItem)
+                  ? "No files to delete; monitored in Sonarr"
+                  : undefined
             }
           >
-            {isEmptySeries(selectedItem) ? "No Files to Purge" : "Purge Media"}
+            {selectedItem.isWhitelisted
+              ? "Whitelisted (Locked)"
+              : isEmptySeries(selectedItem)
+                ? "No Files to Purge"
+                : "Purge Media"}
           </Button>
         )}
       </SheetFooter>
@@ -586,6 +607,18 @@ export function MediaDetailSheet({
       }
 
       onItemUpdated?.(selectedItem.id, updates)
+    }).catch((err: unknown) => {
+      if (controller.signal.aborted) return
+      try {
+        toast.add({
+          title: "Failed to Load Episodes",
+          description:
+            err instanceof Error
+              ? err.message
+              : `Could not load episodes for ${selectedItem.title}.`,
+          type: "error",
+        })
+      } catch {}
     })
 
     return () => {
@@ -659,12 +692,20 @@ export function MediaDetailSheet({
   }
 
   const handlePurge = () => {
-    if (effectiveDisableDelete || !selectedItem || isPending) return
+    if (
+      effectiveDisableDelete ||
+      !selectedItem ||
+      isPending ||
+      selectedItem.isWhitelisted
+    ) {
+      return
+    }
     setCandidate({ item: selectedItem, target: "all" })
   }
 
   const confirmDelete = () => {
     if (effectiveDisableDelete || !candidate || isPending) return
+    if (candidate.target === "all" && candidate.item.isWhitelisted) return
     const currentCandidate = candidate
     const willRemoveFromLibrary = removeFromLibrary
     startTransition(async () => {
@@ -767,6 +808,57 @@ export function MediaDetailSheet({
                     : "This deletes all local files from disk and sets the media unmonitored in Radarr/Sonarr."}
               </DialogDescription>
             </DialogHeader>
+
+            {candidate && (
+              <div className="space-y-2 border border-border bg-muted/20 p-3 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Badge
+                    variant={
+                      candidate.item.conflictStatus === "safe"
+                        ? "success"
+                        : candidate.item.conflictStatus === "new"
+                          ? "info"
+                          : candidate.item.conflictStatus === "conflict"
+                            ? "warning"
+                            : "danger"
+                    }
+                    size="xs"
+                    uppercase
+                  >
+                    {getStatusLabel(candidate.item.conflictStatus)}
+                  </Badge>
+                  <span className="font-mono font-medium tabular-nums">
+                    {formatMediaSize(candidate.item.sizeBytes) || "Unknown size"}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2 text-2xs text-muted-foreground">
+                  <div>
+                    <span className="block tracking-wider uppercase">
+                      Requester
+                    </span>
+                    <span className="font-medium text-foreground">
+                      {candidate.item.requester.username || "Unrequested"}
+                    </span>
+                  </div>
+                  <div>
+                    <span className="block tracking-wider uppercase">
+                      Inactive
+                    </span>
+                    <span className="font-mono text-foreground tabular-nums">
+                      {candidate.item.daysSinceLastPlayed !== null &&
+                      candidate.item.daysSinceLastPlayed !== undefined
+                        ? `${candidate.item.daysSinceLastPlayed}d ago`
+                        : "Never played"}
+                    </span>
+                  </div>
+                </div>
+                {candidate.item.conflictStatus === "conflict" && (
+                  <div className="border border-status-warning/40 bg-status-warning/10 p-2 text-2xs text-status-warning">
+                    Active viewing conflict: {candidate.item.conflictReason}
+                  </div>
+                )}
+              </div>
+            )}
 
             {candidate?.target !== "single_episode" && (
               <label className="flex cursor-pointer items-center gap-2 text-xs text-muted-foreground select-none hover:text-foreground">
