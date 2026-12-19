@@ -13,6 +13,7 @@
   --text-3xs: 0.625rem;
   --spacing-safe-top: calc(0.5rem + env(safe-area-inset-top, 0px));
   --spacing-safe-top-sm: calc(0.75rem + env(safe-area-inset-top, 0px));
+  --spacing-safe-bottom: calc(0.5rem + env(safe-area-inset-bottom, 0px));
   --ease-snappy: cubic-bezier(0.23, 1, 0.32, 1);
   --color-status-special: var(--status-special);
   --color-status-danger: var(--status-danger);

@@ -22,6 +22,8 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Badge } from "@/components/ui/badge"
+import { Checkbox } from "@/components/ui/checkbox"
+import { Progress } from "@/components/ui/progress"
 import { Separator } from "@/components/ui/separator"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import {
@@ -44,10 +46,16 @@ import {
   MediaDetailSheet,
   type DeleteTarget,
 } from "@/components/media-detail-sheet"
-import { auditTableFeatures, columns, type TableMeta } from "./columns"
+import {
+  auditTableFeatures,
+  AuditPosterThumb,
+  columns,
+  type TableMeta,
+} from "./columns"
 import { toggleWhitelistAction, getSeriesEpisodesAction } from "@/lib/actions"
 import { useAuditRefresh } from "@/lib/hooks/use-audit-refresh"
 import {
+  buildPosterProxyUrl,
   deriveRequesterOptions,
   formatItemCount,
   formatMediaSize,
@@ -67,6 +75,7 @@ import {
   IconUser,
   IconPlayerPlay,
   IconBookmark,
+  IconBookmarkFilled,
   IconBookmarkOff,
   IconCheck,
   IconSparkles,
@@ -75,6 +84,10 @@ import {
   IconDatabase,
   IconFilter,
   IconX,
+  IconTrash,
+  IconClock,
+  IconArrowUp,
+  IconArrowDown,
 } from "@tabler/icons-react"
 import {
   Drawer,
@@ -584,13 +597,13 @@ export function DataTable({
   return (
     <div className="space-y-4">
       {/* Metric Summary Cards */}
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
+      <div className="flex touch-pan-x snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-6">
         <button
           id="stat-filter-total"
           type="button"
           aria-pressed={currentStatusFilter === "all"}
           onClick={() => handleCardClick("all")}
-          className="h-full w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="h-full min-w-36 shrink-0 cursor-pointer snap-start text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-w-0 sm:w-full"
         >
           <Card
             variant="stat"
@@ -621,7 +634,7 @@ export function DataTable({
           type="button"
           aria-pressed={currentStatusFilter === "safe"}
           onClick={() => handleCardClick("safe")}
-          className="h-full w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="h-full min-w-36 shrink-0 cursor-pointer snap-start text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-w-0 sm:w-full"
         >
           <Card
             variant="stat"
@@ -651,7 +664,7 @@ export function DataTable({
           type="button"
           aria-pressed={currentStatusFilter === "new"}
           onClick={() => handleCardClick("new")}
-          className="h-full w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="h-full min-w-36 shrink-0 cursor-pointer snap-start text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-w-0 sm:w-full"
         >
           <Card
             variant="stat"
@@ -681,7 +694,7 @@ export function DataTable({
           type="button"
           aria-pressed={currentStatusFilter === "conflict"}
           onClick={() => handleCardClick("conflict")}
-          className="h-full w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="h-full min-w-36 shrink-0 cursor-pointer snap-start text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-w-0 sm:w-full"
         >
           <Card
             variant="stat"
@@ -711,7 +724,7 @@ export function DataTable({
           type="button"
           aria-pressed={currentStatusFilter === "ghost"}
           onClick={() => handleCardClick("ghost")}
-          className="h-full w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="h-full min-w-36 shrink-0 cursor-pointer snap-start text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-w-0 sm:w-full"
         >
           <Card
             variant="stat"
@@ -741,7 +754,7 @@ export function DataTable({
           type="button"
           aria-pressed={currentStatusFilter === "empty"}
           onClick={() => handleCardClick("empty")}
-          className="h-full w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="h-full min-w-36 shrink-0 cursor-pointer snap-start text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:min-w-0 sm:w-full"
         >
           <Card
             variant="stat"
@@ -1027,6 +1040,89 @@ export function DataTable({
                           </SelectItem>
                         </SelectContent>
                       </Select>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="audit-sort-mobile"
+                        className="text-xs font-medium text-muted-foreground"
+                      >
+                        Sort By
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <Select
+                          value={sorting[0]?.id ?? "default"}
+                          onValueChange={(val) => {
+                            if (!val || val === "default") {
+                              setSorting([])
+                            } else {
+                              setSorting([
+                                { id: val, desc: sorting[0]?.desc ?? false },
+                              ])
+                            }
+                            setPagination((prev) => ({ ...prev, pageIndex: 0 }))
+                          }}
+                        >
+                          <SelectTrigger
+                            id="audit-sort-mobile"
+                            size="lg"
+                            surface="background"
+                            className="flex-1"
+                          >
+                            <SelectValue placeholder="Default Order">
+                              {(val) =>
+                                val === "title"
+                                  ? "Title"
+                                  : val === "size"
+                                    ? "Size"
+                                    : val === "inactive"
+                                      ? "Inactive"
+                                      : val === "progress"
+                                        ? "Progress"
+                                        : val === "requested"
+                                          ? "Requested"
+                                          : val === "status"
+                                            ? "Status"
+                                            : "Default Order"
+                              }
+                            </SelectValue>
+                          </SelectTrigger>
+                          <SelectContent alignItemWithTrigger={false}>
+                            <SelectItem value="default">
+                              Default Order
+                            </SelectItem>
+                            <SelectItem value="title">Title</SelectItem>
+                            <SelectItem value="size">Size</SelectItem>
+                            <SelectItem value="inactive">Inactive</SelectItem>
+                            <SelectItem value="progress">Progress</SelectItem>
+                            <SelectItem value="requested">Requested</SelectItem>
+                            <SelectItem value="status">Status</SelectItem>
+                          </SelectContent>
+                        </Select>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon-lg"
+                          disabled={sorting.length === 0}
+                          aria-label={
+                            sorting[0]?.desc
+                              ? "Sort descending (switch to ascending)"
+                              : "Sort ascending (switch to descending)"
+                          }
+                          onClick={() => {
+                            if (sorting.length === 0) return
+                            setSorting([
+                              { id: sorting[0].id, desc: !sorting[0].desc },
+                            ])
+                          }}
+                        >
+                          {sorting[0]?.desc ? (
+                            <IconArrowDown className="size-4" />
+                          ) : (
+                            <IconArrowUp className="size-4" />
+                          )}
+                        </Button>
+                      </div>
                     </div>
                     <DrawerClose
                       render={
@@ -1321,55 +1417,220 @@ export function DataTable({
         </div>
       </div>
 
-      {/* Mobile Bulk Selection Bar */}
-      {table.getFilteredSelectedRowModel().rows.length > 0 && (
-        <div className="flex flex-wrap items-center justify-between gap-2 border border-border bg-muted/30 px-2.5 py-2 sm:hidden">
-          <Badge variant="secondary" mono>
-            {table.getFilteredSelectedRowModel().rows.length} selected
-          </Badge>
-          <div className="flex items-center gap-1.5">
-            {([true, false] as const).map((want) => (
+      {/* Mobile Card List (zero horizontal scroll) */}
+      <div className="divide-y divide-border border border-border sm:hidden">
+        {isRefreshing ? (
+          Array.from({ length: 6 }).map((_, idx) => (
+            <div
+              key={`mobile-skeleton-${idx}`}
+              className="flex items-start gap-2.5 p-3"
+            >
+              <Skeleton className="size-4 shrink-0" />
+              <Skeleton className="size-10 shrink-0" />
+              <div className="min-w-0 flex-1 space-y-2">
+                <Skeleton className="h-3.5 w-3/4" />
+                <Skeleton className="h-3 w-1/2" />
+                <Skeleton className="h-1 w-full" />
+              </div>
+            </div>
+          ))
+        ) : table.getRowModel().rows.length === 0 ? (
+          <div className="flex flex-col items-center justify-center gap-2 p-6 text-center text-xs">
+            <span className="text-muted-foreground">
+              {isFiltered
+                ? "No media matches the active filters."
+                : "No audited media found."}
+            </span>
+            {isFiltered && (
               <Button
-                key={`mobile-bulk-${String(want)}`}
+                type="button"
                 variant="outline"
                 size="xs"
-                aria-disabled={isPending}
-                aria-busy={isPending}
-                onClick={() => {
-                  if (isPending) return
-                  table
-                    .getFilteredSelectedRowModel()
-                    .rows.filter(
-                      (r) =>
-                        r.depth === 0 && !!r.original.isWhitelisted !== want
-                    )
-                    .forEach((r) => handleToggleWhitelist(r.original))
-                  table.resetRowSelection()
-                }}
+                onClick={handleResetFilters}
               >
-                {want ? (
-                  <IconBookmark className="size-3.5 text-status-warning" />
-                ) : (
-                  <IconBookmarkOff className="size-3.5" />
-                )}
-                {want ? "Whitelist" : "Unwhitelist"}
+                <IconX className="mr-1 size-3" />
+                Reset filters
               </Button>
-            ))}
-            <Button
-              type="button"
-              variant="ghost-muted"
-              size="xs"
-              aria-label="Clear selection"
-              onClick={() => table.resetRowSelection()}
-            >
-              <IconX className="size-3.5" />
-            </Button>
+            )}
           </div>
-        </div>
-      )}
+        ) : (
+          table
+            .getRowModel()
+            .rows.filter((row) => row.depth === 0)
+            .map((row) => {
+              const item = row.original
+              const isSelected = row.getIsSelected()
+              const isDeleteBlocked =
+                isEmptySeries(item) || item.isWhitelisted
+              const statusBadge = isEmptySeries(item) ? (
+                <Badge variant="special" size="xs">
+                  <IconDeviceTv className="size-3" /> Empty
+                </Badge>
+              ) : item.conflictStatus === "safe" ? (
+                <Badge variant="success" size="xs">
+                  <IconCheck className="size-3" /> Safe
+                </Badge>
+              ) : item.conflictStatus === "new" ? (
+                <Badge variant="info" size="xs">
+                  <IconSparkles className="size-3" /> New
+                </Badge>
+              ) : item.conflictStatus === "conflict" ? (
+                <Badge variant="warning" size="xs">
+                  <IconAlertTriangle className="size-3" /> Conflict
+                </Badge>
+              ) : (
+                <Badge variant="danger" size="xs">
+                  <IconGhost className="size-3" /> Ghost
+                </Badge>
+              )
+              const metaParts = [
+                formatMediaSize(item.sizeBytes) || null,
+                item.quality || null,
+                item.requester.username || "Unrequested",
+              ].filter(Boolean)
 
-      {/* TanStack Data Table */}
-      <div className="overflow-x-auto border border-border">
+              return (
+                <div
+                  key={`mobile-${row.id}`}
+                  data-state={isSelected ? "selected" : undefined}
+                  onClick={() => setSelectedItem(item)}
+                  className={cn(
+                    "flex flex-col gap-2 bg-background p-3 transition-colors active:bg-muted/60",
+                    isSelected && "bg-muted/40"
+                  )}
+                >
+                  <div className="flex items-start gap-2.5">
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="flex min-h-9 min-w-7 shrink-0 items-center justify-center"
+                    >
+                      <Checkbox
+                        checked={isSelected}
+                        onCheckedChange={(checked) =>
+                          row.toggleSelected(!!checked)
+                        }
+                        aria-label={`Select ${item.title}`}
+                      />
+                    </div>
+                    <AuditPosterThumb
+                      src={buildPosterProxyUrl(item)}
+                      title={item.title}
+                      mediaType={item.mediaType}
+                    />
+                    <div className="min-w-0 flex-1 space-y-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0 flex-1">
+                          <div className="truncate text-xs font-medium text-foreground">
+                            {item.title}
+                          </div>
+                          {item.year && (
+                            <span className="font-mono text-3xs text-muted-foreground">
+                              {item.year}
+                            </span>
+                          )}
+                        </div>
+                        {statusBadge}
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-0.5 font-mono text-3xs text-muted-foreground tabular-nums">
+                        {metaParts.map((part, idx) => (
+                          <React.Fragment key={idx}>
+                            {idx > 0 && <span aria-hidden="true">·</span>}
+                            <span>{part}</span>
+                          </React.Fragment>
+                        ))}
+                        {item.daysSinceLastPlayed !== null &&
+                          item.daysSinceLastPlayed !== undefined && (
+                            <>
+                              <span aria-hidden="true">·</span>
+                              <span className="inline-flex items-center gap-0.5">
+                                <IconClock className="size-2.5" />
+                                {item.daysSinceLastPlayed}d
+                              </span>
+                            </>
+                          )}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center justify-between gap-2 pl-9">
+                    <div className="min-w-0 flex-1">
+                      {item.requester.username ? (
+                        <div className="space-y-1">
+                          <div className="flex justify-between text-3xs text-muted-foreground">
+                            <span className="capitalize">
+                              {item.requesterState.status.replace("_", " ")}
+                            </span>
+                            <span className="font-mono tabular-nums">
+                              {item.requesterState.progressPercent}%
+                            </span>
+                          </div>
+                          <Progress
+                            value={item.requesterState.progressPercent}
+                            className="h-1"
+                          />
+                        </div>
+                      ) : (
+                        <span className="text-3xs text-muted-foreground">
+                          No requester progress
+                        </span>
+                      )}
+                    </div>
+                    <div
+                      className="flex shrink-0 items-center gap-1"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <Button
+                        size="icon"
+                        variant="ghost"
+                        className="size-9"
+                        aria-label={
+                          item.isWhitelisted
+                            ? "Remove whitelist"
+                            : "Add to whitelist"
+                        }
+                        aria-disabled={isPending}
+                        onClick={() => {
+                          if (!isPending) handleToggleWhitelist(item)
+                        }}
+                      >
+                        {item.isWhitelisted ? (
+                          <IconBookmarkFilled className="size-4 text-status-warning" />
+                        ) : (
+                          <IconBookmark className="size-4" />
+                        )}
+                      </Button>
+                      {!effectiveDisableDelete && (
+                        <Button
+                          size="icon"
+                          variant="ghost-danger"
+                          className="size-9"
+                          disabled={isDeleteBlocked}
+                          aria-label={
+                            item.isWhitelisted
+                              ? "Whitelisted — remove whitelist to purge"
+                              : isEmptySeries(item)
+                                ? "No files to delete (monitored in Sonarr)"
+                                : "Delete media"
+                          }
+                          onClick={() => {
+                            if (!isPending && !isDeleteBlocked) {
+                              handleDelete(item, "all")
+                            }
+                          }}
+                        >
+                          <IconTrash className="size-4" />
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              )
+            })
+        )}
+      </div>
+
+      {/* Desktop TanStack Data Table */}
+      <div className="hidden overflow-x-auto border border-border sm:block">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
@@ -1491,6 +1752,53 @@ export function DataTable({
           </TableBody>
         </Table>
       </div>
+
+      {/* Sticky Mobile Bulk Selection Bar (thumb zone) */}
+      {table.getFilteredSelectedRowModel().rows.length > 0 && (
+        <div className="sticky bottom-2 z-30 flex flex-wrap items-center justify-between gap-2 border border-border bg-background/95 px-2.5 pt-2 pb-safe-bottom backdrop-blur sm:hidden">
+          <Badge variant="secondary" mono>
+            {table.getFilteredSelectedRowModel().rows.length} selected
+          </Badge>
+          <div className="flex items-center gap-1.5">
+            {([true, false] as const).map((want) => (
+              <Button
+                key={`mobile-bulk-${String(want)}`}
+                variant="outline"
+                size="sm"
+                aria-disabled={isPending}
+                aria-busy={isPending}
+                onClick={() => {
+                  if (isPending) return
+                  table
+                    .getFilteredSelectedRowModel()
+                    .rows.filter(
+                      (r) =>
+                        r.depth === 0 && !!r.original.isWhitelisted !== want
+                    )
+                    .forEach((r) => handleToggleWhitelist(r.original))
+                  table.resetRowSelection()
+                }}
+              >
+                {want ? (
+                  <IconBookmark className="size-3.5 text-status-warning" />
+                ) : (
+                  <IconBookmarkOff className="size-3.5" />
+                )}
+                {want ? "Whitelist" : "Unwhitelist"}
+              </Button>
+            ))}
+            <Button
+              type="button"
+              variant="ghost-muted"
+              size="icon-sm"
+              aria-label="Clear selection"
+              onClick={() => table.resetRowSelection()}
+            >
+              <IconX className="size-4" />
+            </Button>
+          </div>
+        </div>
+      )}
 
       {/* Pagination Controls */}
       <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-muted-foreground">

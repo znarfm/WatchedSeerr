@@ -139,7 +139,7 @@ function SortHeader<TValue>({
   )
 }
 
-function AuditPosterThumb({
+export function AuditPosterThumb({
   src,
   title,
   mediaType,
