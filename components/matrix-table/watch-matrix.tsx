@@ -46,6 +46,7 @@ import {
   IconUser,
   IconAlertTriangle,
   IconFilter,
+  IconX,
 } from "@tabler/icons-react"
 import {
   Drawer,
@@ -163,12 +164,59 @@ export function getUserCellState(
   return { state, isRequester: false }
 }
 
+interface MatrixSearchParams {
+  q?: string
+  status?: string
+  type?: string
+  requester?: string
+  sort?: string
+  dir?: string
+  page?: string
+}
+
 interface WatchMatrixProps {
   initialData: AuditMediaItem[]
   disableDelete?: boolean
+  initialSearchParams?: MatrixSearchParams
 }
 
-export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
+function MatrixPosterThumb({
+  src,
+  title,
+  mediaType,
+}: {
+  src: string | null
+  title: string
+  mediaType: "movie" | "tv"
+}) {
+  const [failedSrc, setFailedSrc] = React.useState<string | null>(null)
+  if (src && failedSrc !== src) {
+    return (
+      <img
+        src={src}
+        alt={title}
+        loading="lazy"
+        onError={() => setFailedSrc(src)}
+        className="size-7 shrink-0 rounded-none bg-muted object-cover sm:size-9"
+      />
+    )
+  }
+  return (
+    <div className="flex size-7 shrink-0 items-center justify-center rounded-none border border-border bg-muted/60 text-muted-foreground sm:size-9">
+      {mediaType === "movie" ? (
+        <IconMovie className="size-4 sm:size-5" />
+      ) : (
+        <IconDeviceTv className="size-4 sm:size-5" />
+      )}
+    </div>
+  )
+}
+
+export function WatchMatrix({
+  initialData,
+  disableDelete,
+  initialSearchParams,
+}: WatchMatrixProps) {
   const effectiveDisableDelete = disableDelete ?? isDeleteDisabled()
   const [data, setData] = React.useState<AuditMediaItem[]>(initialData)
   const [prevInitialData, setPrevInitialData] = React.useState(initialData)
@@ -177,20 +225,71 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
     setPrevInitialData(initialData)
     setData(initialData)
   }
-  const [search, setSearch] = React.useState("")
+  const [search, setSearch] = React.useState(
+    () => initialSearchParams?.q ?? ""
+  )
   const [mediaTypeFilter, setMediaTypeFilter] = React.useState<
     "all" | "movie" | "tv"
-  >("all")
-  const [requesterFilter, setRequesterFilter] = React.useState("all")
+  >(() =>
+    initialSearchParams?.type === "movie" || initialSearchParams?.type === "tv"
+      ? initialSearchParams.type
+      : "all"
+  )
+  const [requesterFilter, setRequesterFilter] = React.useState(
+    () => initialSearchParams?.requester ?? "all"
+  )
   const [statusFilter, setStatusFilter] = React.useState<
     "all" | ConflictStatus | "empty"
-  >("all")
+  >(() => {
+    const s = initialSearchParams?.status
+    return s === "safe" ||
+      s === "new" ||
+      s === "conflict" ||
+      s === "ghost" ||
+      s === "empty"
+      ? s
+      : "all"
+  })
   const [sortField, setSortField] = React.useState<
     "default" | "title" | string
-  >("default")
-  const [sortDir, setSortDir] = React.useState<"asc" | "desc">("asc")
-  const [pageIndex, setPageIndex] = React.useState(0)
+  >(() => initialSearchParams?.sort ?? "default")
+  const [sortDir, setSortDir] = React.useState<"asc" | "desc">(() =>
+    initialSearchParams?.dir === "desc" ? "desc" : "asc"
+  )
+  const [pageIndex, setPageIndex] = React.useState(() => {
+    const parsed = initialSearchParams?.page
+      ? Number.parseInt(initialSearchParams.page, 10)
+      : NaN
+    return !Number.isNaN(parsed) && parsed >= 1 ? parsed - 1 : 0
+  })
   const [pageSize, setPageSize] = React.useState(25)
+
+  React.useEffect(() => {
+    if (typeof window === "undefined") return
+    const params = new URLSearchParams()
+    if (search.trim()) params.set("q", search.trim())
+    if (mediaTypeFilter !== "all") params.set("type", mediaTypeFilter)
+    if (requesterFilter !== "all") params.set("requester", requesterFilter)
+    if (statusFilter !== "all") params.set("status", statusFilter)
+    if (sortField !== "default") {
+      params.set("sort", sortField)
+      params.set("dir", sortDir)
+    }
+    if (pageIndex > 0) params.set("page", String(pageIndex + 1))
+    const qs = params.toString()
+    const nextUrl = qs
+      ? `${window.location.pathname}?${qs}`
+      : window.location.pathname
+    window.history.replaceState(null, "", nextUrl)
+  }, [
+    search,
+    mediaTypeFilter,
+    requesterFilter,
+    statusFilter,
+    sortField,
+    sortDir,
+    pageIndex,
+  ])
   const [selectedItem, setSelectedItem] = React.useState<AuditMediaItem | null>(
     null
   )
@@ -278,9 +377,6 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
         ) {
           return false
         }
-      }
-      if (statusFilter !== "all" && item.conflictStatus !== statusFilter) {
-        return false
       }
       return true
     })
@@ -396,7 +492,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                   aria-label="Clear search"
                   className="absolute top-1/2 right-2 -translate-y-1/2"
                 >
-                  <Kbd size="xs">Esc</Kbd>
+                  <IconX className="size-3.5" />
                 </Button>
               )}
             </div>
@@ -452,12 +548,12 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                   render={
                     <Button
                       id="matrix-filters-trigger"
-                      variant={isFiltered ? "default" : "outline"}
+                      variant={activeFilterCount > 0 ? "default" : "outline"}
                     >
                       <IconFilter className="size-3.5" />
                       <span>Filters</span>
                       {activeFilterCount > 0 && (
-                        <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-background text-3xs leading-none font-bold text-foreground tabular-nums">
+                        <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-none bg-background text-3xs leading-none font-bold text-foreground tabular-nums">
                           {activeFilterCount}
                         </span>
                       )}
@@ -636,7 +732,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
               <IconSearch className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground" />
               <div className="pointer-events-none absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-0.5">
                 {search ? (
-                  <Kbd size="xs">Esc</Kbd>
+                  <IconX className="size-3.5" />
                 ) : (
                   <KbdGroup>
                     <Kbd size="xs">Ctrl</Kbd>
@@ -770,7 +866,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                   variant="ghost-muted"
                   onClick={handleReset}
                 >
-                  <IconRefresh className="mr-1 size-3.5" />
+                  <IconX className="mr-1 size-3.5" />
                   Reset
                 </Button>
               )}
@@ -919,10 +1015,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                     className="w-36 max-w-45 min-w-35 sm:w-auto sm:max-w-none sm:min-w-65"
                   >
                     <div className="flex items-center gap-1.5 sm:gap-2.5">
-                      <Skeleton
-                        shape="rounded"
-                        className="size-7 shrink-0 sm:size-9"
-                      />
+                      <Skeleton className="size-7 shrink-0 sm:size-9" />
                       <div className="min-w-0 flex-1 space-y-1.5">
                         <Skeleton className="h-3.5 w-full sm:w-3/4" />
                         <Skeleton className="hidden h-2.5 w-1/2 sm:block" />
@@ -944,7 +1037,24 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
             ) : paginatedItems.length === 0 ? (
               <TableRow>
                 <TableCell colSpan={1 + userColumns.length} padding="empty">
-                  No matching media.
+                  <div className="flex flex-col items-center justify-center gap-2 py-2">
+                    <span className="text-muted-foreground">
+                      {isFiltered
+                        ? "No media matches the active filters."
+                        : "No audited media found."}
+                    </span>
+                    {isFiltered && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        onClick={handleReset}
+                      >
+                        <IconX className="mr-1 size-3" />
+                        Reset filters
+                      </Button>
+                    )}
+                  </div>
                 </TableCell>
               </TableRow>
             ) : (
@@ -964,22 +1074,11 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                       className="w-36 max-w-45 min-w-35 sm:w-auto sm:max-w-none sm:min-w-65"
                     >
                       <div className="flex items-center gap-1.5 font-medium sm:gap-2.5">
-                        {posterSrc ? (
-                          <img
-                            src={posterSrc}
-                            alt={item.title}
-                            loading="lazy"
-                            className="size-7 shrink-0 rounded bg-muted object-cover sm:size-9"
-                          />
-                        ) : (
-                          <div className="flex size-7 shrink-0 items-center justify-center rounded border border-border bg-muted/60 text-muted-foreground sm:size-9">
-                            {item.mediaType === "movie" ? (
-                              <IconMovie className="size-4 sm:size-5" />
-                            ) : (
-                              <IconDeviceTv className="size-4 sm:size-5" />
-                            )}
-                          </div>
-                        )}
+                        <MatrixPosterThumb
+                          src={posterSrc}
+                          title={item.title}
+                          mediaType={item.mediaType}
+                        />
                         <div className="min-w-0 flex-1">
                           <div className="flex min-w-0 items-center gap-1">
                             <Button
@@ -1008,27 +1107,33 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                                 Whitelisted
                               </Badge>
                             )}
-                            <Badge
-                              variant={
-                                item.conflictStatus === "safe"
-                                  ? "success"
+                            {isEmptySeries(item) ? (
+                              <Badge variant="special" size="xs" uppercase>
+                                Empty
+                              </Badge>
+                            ) : (
+                              <Badge
+                                variant={
+                                  item.conflictStatus === "safe"
+                                    ? "success"
+                                    : item.conflictStatus === "new"
+                                      ? "info"
+                                      : item.conflictStatus === "conflict"
+                                        ? "warning"
+                                        : "danger"
+                                }
+                                size="xs"
+                                uppercase
+                              >
+                                {item.conflictStatus === "safe"
+                                  ? "Safe"
                                   : item.conflictStatus === "new"
-                                    ? "info"
+                                    ? "New"
                                     : item.conflictStatus === "conflict"
-                                      ? "warning"
-                                      : "danger"
-                              }
-                              size="xs"
-                              uppercase
-                            >
-                              {item.conflictStatus === "safe"
-                                ? "Safe"
-                                : item.conflictStatus === "new"
-                                  ? "New"
-                                  : item.conflictStatus === "conflict"
-                                    ? "Conflict"
-                                    : "Ghost"}
-                            </Badge>
+                                      ? "Conflict"
+                                      : "Ghost"}
+                              </Badge>
+                            )}
                           </div>
                         </div>
                       </div>
@@ -1055,12 +1160,9 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                           <Tooltip>
                             <TooltipTrigger
                               render={
-                                <Button
-                                  type="button"
-                                  variant="ghost"
-                                  size="inline"
+                                <span
                                   aria-label={`${col.username}: ${status === "in_progress" ? "in progress" : status}, ${progress}%, last played ${lastPlayed}, ${playCount} plays`}
-                                  className="w-full"
+                                  className="block w-full"
                                 />
                               }
                             >
@@ -1078,7 +1180,7 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
                                 <span className="flex items-center gap-1">
                                   <span>{progress}%</span>
                                   {isRequester && (
-                                    <span className="rounded bg-primary px-1 text-3xs font-bold text-primary-foreground">
+                                    <span className="rounded-none bg-primary px-1 text-3xs font-bold text-primary-foreground">
                                       REQ
                                     </span>
                                   )}
@@ -1116,12 +1218,12 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
       </div>
 
       {/* Pagination Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-2 px-1 py-2 text-xs text-muted-foreground">
-        <div className="font-mono tabular-nums">
-          Page {clampedPageIndex + 1} of {pageCount} (
-          {formatItemCount(filteredAndSortedItems.length)})
-        </div>
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1 py-2 text-xs text-muted-foreground">
         <div className="flex items-center gap-4">
+          <div className="font-mono tabular-nums">
+            Page {clampedPageIndex + 1} of {pageCount} (
+            {formatItemCount(filteredAndSortedItems.length)})
+          </div>
           <Select
             value={String(pageSize)}
             onValueChange={(val) => {
@@ -1147,7 +1249,8 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
               <SelectItem value="100">100 / page</SelectItem>
             </SelectContent>
           </Select>
-          <div className="flex items-center gap-1.5">
+        </div>
+        <div className="flex items-center gap-1.5">
             <Button
               id="matrix-prev-page"
               variant="outline"
@@ -1174,7 +1277,6 @@ export function WatchMatrix({ initialData, disableDelete }: WatchMatrixProps) {
               Next <IconChevronRight className="ml-0.5 size-3" />
             </Button>
           </div>
-        </div>
       </div>
 
       {/* Shared Media Detail Sheet & Purge Dialog */}

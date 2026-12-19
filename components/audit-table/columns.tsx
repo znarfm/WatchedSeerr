@@ -1,4 +1,5 @@
 /* oxlint-disable nextjs/no-img-element */
+import * as React from "react"
 import {
   columnFilteringFeature,
   columnVisibilityFeature,
@@ -138,6 +139,35 @@ function SortHeader<TValue>({
   )
 }
 
+function AuditPosterThumb({
+  src,
+  title,
+  mediaType,
+}: {
+  src: string | null
+  title: string
+  mediaType: "movie" | "tv"
+}) {
+  const [failedSrc, setFailedSrc] = React.useState<string | null>(null)
+  return (
+    <div className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden border border-border bg-muted">
+      {src && failedSrc !== src ? (
+        <img
+          src={src}
+          alt={title}
+          className="size-full object-cover"
+          loading="lazy"
+          onError={() => setFailedSrc(src)}
+        />
+      ) : mediaType === "tv" ? (
+        <IconDeviceTv className="size-4 text-muted-foreground" />
+      ) : (
+        <IconMovie className="size-4 text-muted-foreground" />
+      )}
+    </div>
+  )
+}
+
 export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
   {
     id: "select",
@@ -170,7 +200,7 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
           <Checkbox
             checked={row.getIsSelected()}
             onCheckedChange={(checked) => row.toggleSelected(!!checked)}
-            aria-label="Select row"
+            aria-label={`Select ${row.original.title}`}
           />
         </div>
       )
@@ -181,7 +211,7 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
   {
     id: "title",
     accessorKey: "title",
-    meta: { className: "min-w-[220px] max-w-[340px]" },
+    meta: { className: "min-w-[180px] sm:min-w-[220px] max-w-[340px]" },
     header: ({ column }) => <SortHeader column={column} title="Media" />,
     cell: ({ row, table }) => {
       const item = row.original
@@ -218,6 +248,7 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
             <Button
               variant="ghost"
               size="icon-2xs"
+              className="size-7 sm:size-5"
               aria-label={
                 isLoading
                   ? `Loading episodes for ${item.title}`
@@ -247,29 +278,11 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
             <div className="size-5 shrink-0" />
           )}
 
-          {(() => {
-            const posterUrl = buildPosterProxyUrl(item)
-
-            return (
-              <div className="relative flex size-9 shrink-0 items-center justify-center overflow-hidden border border-border bg-muted">
-                {posterUrl ? (
-                  <img
-                    src={posterUrl}
-                    alt={item.title}
-                    className="size-full object-cover"
-                    loading="lazy"
-                    onError={(e) => {
-                      ;(e.currentTarget as HTMLElement).style.display = "none"
-                    }}
-                  />
-                ) : item.mediaType === "tv" ? (
-                  <IconDeviceTv className="size-4 text-muted-foreground" />
-                ) : (
-                  <IconMovie className="size-4 text-muted-foreground" />
-                )}
-              </div>
-            )
-          })()}
+          <AuditPosterThumb
+            src={buildPosterProxyUrl(item)}
+            title={item.title}
+            mediaType={item.mediaType}
+          />
           <div className="flex min-w-0 items-center gap-1.5">
             <Button
               type="button"
@@ -533,7 +546,8 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
         className="flex items-center justify-end pr-1 text-muted-foreground"
         title="Actions"
       >
-        <IconDotsVertical className="size-3.5" />
+        <IconDotsVertical className="size-3.5" aria-hidden="true" />
+        <span className="sr-only">Actions</span>
       </span>
     ),
     enableSorting: false,
@@ -543,9 +557,19 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
       const isSubRow = row.depth > 0
       const sonarrEpisodeFileId = item.episodes?.[0]?.sonarrEpisodeFileId
 
+      const isProtected = !isSubRow && item.isWhitelisted
+      const isDeleteBlocked = isEmptySeries(item) || isProtected
+      const deleteLabel = isSubRow
+        ? "Delete episode file"
+        : isProtected
+          ? "Whitelisted — remove whitelist to purge"
+          : isEmptySeries(item)
+            ? "No files to delete (monitored in Sonarr)"
+            : "Delete media"
+
       return (
         <div
-          className="flex items-center justify-end gap-1"
+          className="flex items-center justify-end gap-2 sm:gap-1"
           onClick={(e) => e.stopPropagation()}
         >
           {!isSubRow && (
@@ -555,7 +579,7 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
                   <Button
                     size="icon"
                     variant="ghost"
-                    className="size-7"
+                    className="size-9 sm:size-7"
                     aria-label={
                       item.isWhitelisted
                         ? "Remove whitelist"
@@ -588,15 +612,10 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
                   <Button
                     size="icon-sm"
                     variant="ghost-danger"
-                    aria-label={
-                      isSubRow
-                        ? "Delete episode file"
-                        : isEmptySeries(item)
-                          ? "No files to delete (monitored in Sonarr)"
-                          : "Delete media"
-                    }
-                    disabled={isEmptySeries(item)}
-                    aria-disabled={meta?.isPending}
+                    className="size-9 sm:size-7"
+                    aria-label={deleteLabel}
+                    disabled={isDeleteBlocked}
+                    aria-disabled={meta?.isPending || isDeleteBlocked}
                     aria-busy={meta?.isPending}
                     onClick={() => {
                       if (meta?.isPending) return
@@ -607,7 +626,7 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
                           sonarrEpisodeFileId
                         )
                       } else {
-                        if (isEmptySeries(item)) return
+                        if (isDeleteBlocked) return
                         meta?.onDelete(item, "all")
                       }
                     }}
@@ -616,13 +635,7 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
               >
                 <IconTrash className="size-4" />
               </TooltipTrigger>
-              <TooltipContent>
-                {isSubRow
-                  ? "Delete episode file"
-                  : isEmptySeries(item)
-                    ? "No files to delete (monitored in Sonarr)"
-                    : "Delete media"}
-              </TooltipContent>
+              <TooltipContent>{deleteLabel}</TooltipContent>
             </Tooltip>
           )}
         </div>

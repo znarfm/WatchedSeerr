@@ -26,17 +26,29 @@ export default function Loading() {
       </div>
 
       {/* Toolbar Skeleton */}
-      <div className="flex flex-wrap items-center justify-between gap-3 border border-border bg-muted/20 p-3">
-        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto sm:gap-3">
-          <Skeleton className="h-8 w-full sm:w-64" />
-          <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:flex-wrap">
-            <Skeleton className="h-8 w-full sm:w-28" />
-            <Skeleton className="h-8 w-full sm:w-28" />
-            <Skeleton className="h-8 w-full sm:w-28" />
-            <Skeleton className="h-8 w-full sm:w-28" />
+      <div className="border border-border bg-muted/20 p-2.5 sm:p-3">
+        {/* Mobile 2-row toolbar */}
+        <div className="flex flex-col gap-2 sm:hidden">
+          <div className="flex items-center gap-2">
+            <Skeleton className="h-8 flex-1" />
+            <Skeleton className="h-8 w-20 shrink-0" />
+          </div>
+          <div className="flex items-center justify-between gap-2">
+            <Skeleton className="h-8 w-36" />
+            <Skeleton className="h-8 w-20" />
           </div>
         </div>
-        <Skeleton className="h-8 w-24 shrink-0" />
+        {/* Desktop toolbar */}
+        <div className="hidden items-center justify-between gap-3 sm:flex">
+          <div className="flex flex-wrap items-center gap-3">
+            <Skeleton className="h-8 w-64" />
+            <Skeleton className="h-8 w-36" />
+            <Skeleton className="h-8 w-28" />
+            <Skeleton className="h-8 w-28" />
+            <Skeleton className="h-8 w-28" />
+          </div>
+          <Skeleton className="h-8 w-24 shrink-0" />
+        </div>
       </div>
 
       {/* Table Skeleton (10 rows) */}
@@ -106,7 +118,7 @@ export default function Loading() {
                 </TableCell>
                 <TableCell className="w-40">
                   <div className="flex items-center gap-2">
-                    <Skeleton shape="circle" className="size-5 shrink-0" />
+                    <Skeleton className="size-5 shrink-0" />
                     <Skeleton className="h-3.5 w-16" />
                   </div>
                 </TableCell>
@@ -121,8 +133,8 @@ export default function Loading() {
                 </TableCell>
                 <TableCell className="hidden w-28 md:table-cell">
                   <div className="flex -space-x-1">
-                    <Skeleton shape="circle" className="size-5" />
-                    <Skeleton shape="circle" className="size-5" />
+                    <Skeleton className="size-5" />
+                    <Skeleton className="size-5" />
                   </div>
                 </TableCell>
                 <TableCell className="hidden w-36 md:table-cell">

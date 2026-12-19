@@ -7,10 +7,31 @@ import type {
 
 export function formatMediaSize(bytes?: number | null): string {
   if (bytes === undefined || bytes === null || bytes <= 0) return ""
-  if (bytes < 1024 * 1024 * 1024) {
+  const gb = bytes / (1024 * 1024 * 1024)
+  if (gb < 1) {
     return `${(bytes / (1024 * 1024)).toFixed(0)} MB`
   }
-  return `${(bytes / (1024 * 1024 * 1024)).toFixed(1)} GB`
+  if (gb >= 1024) {
+    return `${(gb / 1024).toFixed(2)} TB`
+  }
+  return `${gb.toFixed(1)} GB`
+}
+
+export const CONFLICT_STATUS_LABELS: Record<
+  "safe" | "new" | "conflict" | "ghost" | "empty",
+  string
+> = {
+  safe: "Safe to Purge",
+  new: "New / Unwatched",
+  conflict: "Active Conflict",
+  ghost: "Ghost Request",
+  empty: "Empty Series",
+}
+
+export function getStatusLabel(
+  status: "safe" | "new" | "conflict" | "ghost" | "empty"
+): string {
+  return CONFLICT_STATUS_LABELS[status]
 }
 export function isDeleteDisabled(): boolean {
   const envVal =

@@ -50,6 +50,7 @@ import { useAuditRefresh } from "@/lib/hooks/use-audit-refresh"
 import {
   deriveRequesterOptions,
   formatItemCount,
+  formatMediaSize,
   isDeleteDisabled,
   buildEpisodeSubRows,
   isEmptySeries,
@@ -73,6 +74,7 @@ import {
   IconGhost,
   IconDatabase,
   IconFilter,
+  IconX,
 } from "@tabler/icons-react"
 import {
   Drawer,
@@ -94,6 +96,14 @@ export interface MetricCounts {
   emptySeries: number
 }
 
+export interface MetricSizes {
+  totalBytes: number
+  safeBytes: number
+  newBytes: number
+  conflictBytes: number
+  ghostBytes: number
+}
+
 export function computeMetricCounts(items: AuditMediaItem[]): MetricCounts {
   let safe = 0
   let newCount = 0
@@ -113,6 +123,24 @@ export function computeMetricCounts(items: AuditMediaItem[]): MetricCounts {
     else if (item.conflictStatus === "ghost") ghost++
   }
   return { total, safe, newCount, conflict, ghost, emptySeries }
+}
+
+export function computeMetricSizes(items: AuditMediaItem[]): MetricSizes {
+  let totalBytes = 0
+  let safeBytes = 0
+  let newBytes = 0
+  let conflictBytes = 0
+  let ghostBytes = 0
+  for (const item of items) {
+    if (isEmptySeries(item)) continue
+    const bytes = item.sizeBytes ?? 0
+    totalBytes += bytes
+    if (item.conflictStatus === "safe") safeBytes += bytes
+    else if (item.conflictStatus === "new") newBytes += bytes
+    else if (item.conflictStatus === "conflict") conflictBytes += bytes
+    else if (item.conflictStatus === "ghost") ghostBytes += bytes
+  }
+  return { totalBytes, safeBytes, newBytes, conflictBytes, ghostBytes }
 }
 
 export function isSearchShortcut(e: {
@@ -141,12 +169,60 @@ export function resolveStatusCardClick(
   return currentFilter === clickedCard ? undefined : clickedCard
 }
 
+interface AuditSearchParams {
+  q?: string
+  status?: string
+  type?: string
+  requester?: string
+  whitelisted?: string
+  sort?: string
+  dir?: string
+  page?: string
+}
+
 interface DataTableProps {
   initialData: AuditMediaItem[]
   disableDelete?: boolean
+  initialSearchParams?: AuditSearchParams
 }
 
-export function DataTable({ initialData, disableDelete }: DataTableProps) {
+function parseInitialStatusFilter(
+  status?: string
+): StatusFilterOption | "all" {
+  if (
+    status === "safe" ||
+    status === "new" ||
+    status === "conflict" ||
+    status === "ghost" ||
+    status === "empty"
+  ) {
+    return status
+  }
+  return "all"
+}
+
+function parseInitialColumnFilters(
+  params?: AuditSearchParams
+): ColumnFiltersState {
+  if (!params) return []
+  const next: ColumnFiltersState = []
+  if (params.type === "movie" || params.type === "tv") {
+    next.push({ id: "mediaType", value: params.type })
+  }
+  if (params.requester) {
+    next.push({ id: "requester", value: params.requester })
+  }
+  if (params.whitelisted === "whitelisted" || params.whitelisted === "unprotected") {
+    next.push({ id: "whitelisted", value: params.whitelisted })
+  }
+  return next
+}
+
+export function DataTable({
+  initialData,
+  disableDelete,
+  initialSearchParams,
+}: DataTableProps) {
   const effectiveDisableDelete = disableDelete ?? isDeleteDisabled()
 
   const [data, setData] = React.useState<AuditMediaItem[]>(initialData)
@@ -156,19 +232,35 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
     setPrevInitialData(initialData)
     setData(initialData)
   }
-  const [sorting, setSorting] = React.useState<SortingState>([])
+  const [sorting, setSorting] = React.useState<SortingState>(() =>
+    initialSearchParams?.sort
+      ? [
+          {
+            id: initialSearchParams.sort,
+            desc: initialSearchParams.dir === "desc",
+          },
+        ]
+      : []
+  )
   const [currentStatusFilter, setCurrentStatusFilter] = React.useState<
     StatusFilterOption | "all"
-  >("all")
+  >(() => parseInitialStatusFilter(initialSearchParams?.status))
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>(
-    []
+    () => parseInitialColumnFilters(initialSearchParams)
   )
-  const [globalFilter, setGlobalFilter] = React.useState("")
+  const [globalFilter, setGlobalFilter] = React.useState(
+    () => initialSearchParams?.q ?? ""
+  )
   const [rowSelection, setRowSelection] = React.useState({})
   const [expanded, setExpanded] = React.useState<ExpandedState>({})
-  const [pagination, setPagination] = React.useState<PaginationState>({
-    pageIndex: 0,
-    pageSize: 25,
+  const [pagination, setPagination] = React.useState<PaginationState>(() => {
+    const parsed = initialSearchParams?.page
+      ? Number.parseInt(initialSearchParams.page, 10)
+      : NaN
+    return {
+      pageIndex: !Number.isNaN(parsed) && parsed >= 1 ? parsed - 1 : 0,
+      pageSize: 25,
+    }
   })
   const [loadingEpisodes, setLoadingEpisodes] = React.useState<
     Record<string, boolean>
@@ -209,7 +301,40 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
 
   useTableShortcuts(searchInputRef, handleRefresh)
 
+  React.useEffect(() => {
+    if (typeof window === "undefined") return
+    const params = new URLSearchParams()
+    if (globalFilter.trim()) params.set("q", globalFilter.trim())
+    if (currentStatusFilter !== "all")
+      params.set("status", currentStatusFilter)
+    for (const f of columnFilters) {
+      if (f.id === "mediaType" && f.value) params.set("type", String(f.value))
+      if (f.id === "requester" && f.value)
+        params.set("requester", String(f.value))
+      if (f.id === "whitelisted" && f.value)
+        params.set("whitelisted", String(f.value))
+    }
+    if (sorting.length > 0) {
+      params.set("sort", sorting[0].id)
+      params.set("dir", sorting[0].desc ? "desc" : "asc")
+    }
+    if (pagination.pageIndex > 0)
+      params.set("page", String(pagination.pageIndex + 1))
+    const qs = params.toString()
+    const nextUrl = qs
+      ? `${window.location.pathname}?${qs}`
+      : window.location.pathname
+    window.history.replaceState(null, "", nextUrl)
+  }, [
+    globalFilter,
+    currentStatusFilter,
+    columnFilters,
+    sorting,
+    pagination.pageIndex,
+  ])
+
   const metricCounts = React.useMemo(() => computeMetricCounts(data), [data])
+  const metricSizes = React.useMemo(() => computeMetricSizes(data), [data])
 
   const { uniqueRequesters, hasUnrequested } = React.useMemo(
     () => deriveRequesterOptions(data),
@@ -249,9 +374,16 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           })
         } catch {}
       } else {
+        const errVal =
+          "error" in res && res.error
+            ? typeof res.error === "string"
+              ? res.error
+              : JSON.stringify(res.error)
+            : undefined
         try {
           toast.add({
             title: "Whitelist Update Failed",
+            description: errVal,
             type: "error",
           })
         } catch {}
@@ -265,6 +397,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
     episodeFileId?: number
   ) => {
     if (effectiveDisableDelete) return
+    if (target === "all" && item.isWhitelisted) return
     setDeleteCandidate({ item, target, episodeFileId })
   }
 
@@ -319,7 +452,41 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               : i
           )
         )
+      } else {
+        try {
+          toast.add({
+            title: "Failed to Load Episodes",
+            description:
+              "error" in res && typeof res.error === "string"
+                ? res.error
+                : `Could not load episodes for ${item.title}.`,
+            type: "error",
+          })
+        } catch {}
+        setExpanded((prev) => {
+          if (typeof prev !== "object" || prev === null) return prev
+          const next = { ...prev }
+          delete next[item.id]
+          return next
+        })
       }
+    } catch (err: unknown) {
+      try {
+        toast.add({
+          title: "Failed to Load Episodes",
+          description:
+            err instanceof Error
+              ? err.message
+              : `Could not load episodes for ${item.title}.`,
+          type: "error",
+        })
+      } catch {}
+      setExpanded((prev) => {
+        if (typeof prev !== "object" || prev === null) return prev
+        const next = { ...prev }
+        delete next[item.id]
+        return next
+      })
     } finally {
       setLoadingEpisodes((prev) => ({ ...prev, [item.id]: false }))
     }
@@ -423,12 +590,13 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           type="button"
           aria-pressed={currentStatusFilter === "all"}
           onClick={() => handleCardClick("all")}
-          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="h-full w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         >
           <Card
             variant="stat"
             tone="default"
             active={currentStatusFilter === "all"}
+            className="h-full"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="muted">
@@ -437,9 +605,13 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               <IconDatabase className="size-3.5 text-muted-foreground" />
             </CardHeader>
             <CardContent variant="stat">
-              <span className="font-mono text-2xl font-bold">
+              <div className="font-mono text-2xl font-bold">
                 {metricCounts.total}
-              </span>
+              </div>
+              <div className="mt-0.5 font-mono text-3xs text-muted-foreground tabular-nums">
+                {formatMediaSize(metricSizes.totalBytes) || "0 MB"}
+                {metricCounts.emptySeries > 0 ? " · excl. empty" : ""}
+              </div>
             </CardContent>
           </Card>
         </button>
@@ -449,12 +621,13 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           type="button"
           aria-pressed={currentStatusFilter === "safe"}
           onClick={() => handleCardClick("safe")}
-          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="h-full w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         >
           <Card
             variant="stat"
             tone="success"
             active={currentStatusFilter === "safe"}
+            className="h-full"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="success">
@@ -463,9 +636,12 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               <IconCheck className="size-3.5 text-status-success" />
             </CardHeader>
             <CardContent variant="stat">
-              <span className="font-mono text-2xl font-bold text-status-success">
+              <div className="font-mono text-2xl font-bold text-status-success">
                 {metricCounts.safe}
-              </span>
+              </div>
+              <div className="mt-0.5 font-mono text-3xs text-status-success/80 tabular-nums">
+                {formatMediaSize(metricSizes.safeBytes) || "0 MB"}
+              </div>
             </CardContent>
           </Card>
         </button>
@@ -475,12 +651,13 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           type="button"
           aria-pressed={currentStatusFilter === "new"}
           onClick={() => handleCardClick("new")}
-          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="h-full w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         >
           <Card
             variant="stat"
             tone="info"
             active={currentStatusFilter === "new"}
+            className="h-full"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="info">
@@ -489,9 +666,12 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               <IconSparkles className="size-3.5 text-status-info" />
             </CardHeader>
             <CardContent variant="stat">
-              <span className="font-mono text-2xl font-bold text-status-info">
+              <div className="font-mono text-2xl font-bold text-status-info">
                 {metricCounts.newCount}
-              </span>
+              </div>
+              <div className="mt-0.5 font-mono text-3xs text-status-info/80 tabular-nums">
+                {formatMediaSize(metricSizes.newBytes) || "0 MB"}
+              </div>
             </CardContent>
           </Card>
         </button>
@@ -501,12 +681,13 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           type="button"
           aria-pressed={currentStatusFilter === "conflict"}
           onClick={() => handleCardClick("conflict")}
-          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="h-full w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         >
           <Card
             variant="stat"
             tone="warning"
             active={currentStatusFilter === "conflict"}
+            className="h-full"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="warning">
@@ -515,9 +696,12 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               <IconAlertTriangle className="size-3.5 text-status-warning" />
             </CardHeader>
             <CardContent variant="stat">
-              <span className="font-mono text-2xl font-bold text-status-warning">
+              <div className="font-mono text-2xl font-bold text-status-warning">
                 {metricCounts.conflict}
-              </span>
+              </div>
+              <div className="mt-0.5 font-mono text-3xs text-status-warning/80 tabular-nums">
+                {formatMediaSize(metricSizes.conflictBytes) || "0 MB"}
+              </div>
             </CardContent>
           </Card>
         </button>
@@ -527,12 +711,13 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           type="button"
           aria-pressed={currentStatusFilter === "ghost"}
           onClick={() => handleCardClick("ghost")}
-          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="h-full w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         >
           <Card
             variant="stat"
             tone="danger"
             active={currentStatusFilter === "ghost"}
+            className="h-full"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="danger">
@@ -541,9 +726,12 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               <IconGhost className="size-3.5 text-status-danger" />
             </CardHeader>
             <CardContent variant="stat">
-              <span className="font-mono text-2xl font-bold text-status-danger">
+              <div className="font-mono text-2xl font-bold text-status-danger">
                 {metricCounts.ghost}
-              </span>
+              </div>
+              <div className="mt-0.5 font-mono text-3xs text-status-danger/80 tabular-nums">
+                {formatMediaSize(metricSizes.ghostBytes) || "0 MB"}
+              </div>
             </CardContent>
           </Card>
         </button>
@@ -553,12 +741,13 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
           type="button"
           aria-pressed={currentStatusFilter === "empty"}
           onClick={() => handleCardClick("empty")}
-          className="w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
+          className="h-full w-full cursor-pointer text-left focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none"
         >
           <Card
             variant="stat"
             tone="special"
             active={currentStatusFilter === "empty"}
+            className="h-full"
           >
             <CardHeader variant="stat">
               <CardTitle variant="stat" tone="special">
@@ -567,9 +756,12 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               <IconDeviceTv className="size-3.5 text-status-special" />
             </CardHeader>
             <CardContent variant="stat">
-              <span className="font-mono text-2xl font-bold text-status-special">
+              <div className="font-mono text-2xl font-bold text-status-special">
                 {metricCounts.emptySeries}
-              </span>
+              </div>
+              <div className="mt-0.5 font-mono text-3xs text-status-special/80 tabular-nums">
+                No local files
+              </div>
             </CardContent>
           </Card>
         </button>
@@ -613,7 +805,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                   aria-label="Clear search"
                   className="absolute top-1/2 right-2 -translate-y-1/2"
                 >
-                  <Kbd size="xs">Esc</Kbd>
+                  <IconX className="size-3.5" />
                 </Button>
               )}
             </div>
@@ -670,12 +862,12 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                   render={
                     <Button
                       id="audit-filters-drawer-trigger"
-                      variant={isFiltered ? "default" : "outline"}
+                      variant={activeFilterCount > 0 ? "default" : "outline"}
                     >
                       <IconFilter className="size-3.5" />
                       <span>Filters</span>
                       {activeFilterCount > 0 && (
-                        <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-background text-3xs leading-none font-bold text-foreground tabular-nums">
+                        <span className="inline-flex size-4 shrink-0 items-center justify-center rounded-none bg-background text-3xs leading-none font-bold text-foreground tabular-nums">
                           {activeFilterCount}
                         </span>
                       )}
@@ -887,7 +1079,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               <IconSearch className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground" />
               <div className="pointer-events-none absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-0.5">
                 {globalFilter ? (
-                  <Kbd size="xs">Esc</Kbd>
+                  <IconX className="size-3.5" />
                 ) : (
                   <KbdGroup>
                     <Kbd size="xs">Ctrl</Kbd>
@@ -1042,6 +1234,7 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                   size="xs"
                   onClick={handleResetFilters}
                 >
+                  <IconX className="mr-1 size-3.5" />
                   Reset
                 </Button>
               )}
@@ -1081,6 +1274,15 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
                     {want ? "Whitelist" : "Unwhitelist"}
                   </Button>
                 ))}
+                <Button
+                  type="button"
+                  variant="ghost-muted"
+                  size="xs"
+                  onClick={() => table.resetRowSelection()}
+                >
+                  <IconX className="mr-0.5 size-3" />
+                  Clear
+                </Button>
               </>
             )}
             <Tooltip>
@@ -1119,25 +1321,83 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
         </div>
       </div>
 
+      {/* Mobile Bulk Selection Bar */}
+      {table.getFilteredSelectedRowModel().rows.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-2 border border-border bg-muted/30 px-2.5 py-2 sm:hidden">
+          <Badge variant="secondary" mono>
+            {table.getFilteredSelectedRowModel().rows.length} selected
+          </Badge>
+          <div className="flex items-center gap-1.5">
+            {([true, false] as const).map((want) => (
+              <Button
+                key={`mobile-bulk-${String(want)}`}
+                variant="outline"
+                size="xs"
+                aria-disabled={isPending}
+                aria-busy={isPending}
+                onClick={() => {
+                  if (isPending) return
+                  table
+                    .getFilteredSelectedRowModel()
+                    .rows.filter(
+                      (r) =>
+                        r.depth === 0 && !!r.original.isWhitelisted !== want
+                    )
+                    .forEach((r) => handleToggleWhitelist(r.original))
+                  table.resetRowSelection()
+                }}
+              >
+                {want ? (
+                  <IconBookmark className="size-3.5 text-status-warning" />
+                ) : (
+                  <IconBookmarkOff className="size-3.5" />
+                )}
+                {want ? "Whitelist" : "Unwhitelist"}
+              </Button>
+            ))}
+            <Button
+              type="button"
+              variant="ghost-muted"
+              size="xs"
+              aria-label="Clear selection"
+              onClick={() => table.resetRowSelection()}
+            >
+              <IconX className="size-3.5" />
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* TanStack Data Table */}
-      <div className="border border-border">
+      <div className="overflow-x-auto border border-border">
         <Table>
           <TableHeader>
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
-                {headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    className={header.column.columnDef.meta?.className}
-                  >
-                    {header.isPlaceholder
-                      ? null
-                      : flexRender(
-                          header.column.columnDef.header,
-                          header.getContext()
-                        )}
-                  </TableHead>
-                ))}
+                {headerGroup.headers.map((header) => {
+                  const sorted = header.column.getIsSorted()
+                  const ariaSort = header.column.getCanSort()
+                    ? sorted === "asc"
+                      ? "ascending"
+                      : sorted === "desc"
+                        ? "descending"
+                        : "none"
+                    : undefined
+                  return (
+                    <TableHead
+                      key={header.id}
+                      aria-sort={ariaSort}
+                      className={header.column.columnDef.meta?.className}
+                    >
+                      {header.isPlaceholder
+                        ? null
+                        : flexRender(
+                            header.column.columnDef.header,
+                            header.getContext()
+                          )}
+                    </TableHead>
+                  )
+                })}
               </TableRow>
             ))}
           </TableHeader>
@@ -1163,8 +1423,28 @@ export function DataTable({ initialData, disableDelete }: DataTableProps) {
               ))
             ) : table.getRowModel().rows.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={columns.length} padding="empty">
-                  No matching media.
+                <TableCell
+                  colSpan={table.getVisibleFlatColumns().length}
+                  padding="empty"
+                >
+                  <div className="flex flex-col items-center justify-center gap-2 py-2">
+                    <span className="text-muted-foreground">
+                      {isFiltered
+                        ? "No media matches the active filters."
+                        : "No audited media found."}
+                    </span>
+                    {isFiltered && (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="xs"
+                        onClick={handleResetFilters}
+                      >
+                        <IconX className="mr-1 size-3" />
+                        Reset filters
+                      </Button>
+                    )}
+                  </div>
                 </TableCell>
               </TableRow>
             ) : (

@@ -10,7 +10,29 @@ export const metadata: Metadata = {
   description: "2D Household playback distribution matrix.",
 }
 
-export default async function MatrixPage() {
+function pickParam(
+  params: Record<string, string | string[] | undefined>,
+  key: string
+): string | undefined {
+  const value = params[key]
+  return typeof value === "string" ? value : undefined
+}
+
+export default async function MatrixPage({
+  searchParams,
+}: {
+  searchParams?: Promise<Record<string, string | string[] | undefined>>
+}) {
+  const resolvedParams = searchParams ? await searchParams : {}
+  const initialSearchParams = {
+    q: pickParam(resolvedParams, "q"),
+    status: pickParam(resolvedParams, "status"),
+    type: pickParam(resolvedParams, "type"),
+    requester: pickParam(resolvedParams, "requester"),
+    sort: pickParam(resolvedParams, "sort"),
+    dir: pickParam(resolvedParams, "dir"),
+    page: pickParam(resolvedParams, "page"),
+  }
   let report = null
   let errorMessage = ""
 
@@ -35,6 +57,7 @@ export default async function MatrixPage() {
           <WatchMatrix
             initialData={report.items}
             disableDelete={disableDelete}
+            initialSearchParams={initialSearchParams}
           />
         )
       )}
