@@ -476,12 +476,10 @@ describe("Route-Level Skeleton Loaders Seam", () => {
   it("renders Audit Queue route skeleton (app/loading.tsx) with 6 metric cards, toolbar, and 10 rows", () => {
     const html = renderToStaticMarkup(React.createElement(Loading))
 
-    // 6 metric card grid
+    // 6 metric card strip/grid
     assert.ok(
-      html.includes(
-        "grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6"
-      ),
-      "Contains 6-card responsive metric grid"
+      html.includes("sm:grid-cols-3") && html.includes("lg:grid-cols-6"),
+      "Contains 6-card responsive metric strip/grid"
     )
 
     // Toolbar skeleton

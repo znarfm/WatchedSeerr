@@ -1218,8 +1218,8 @@ export function WatchMatrix({
       </div>
 
       {/* Pagination Footer */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-1 py-2 text-xs text-muted-foreground">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col gap-2.5 px-1 py-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-start">
           <div className="font-mono tabular-nums">
             Page {clampedPageIndex + 1} of {pageCount} (
             {formatItemCount(filteredAndSortedItems.length)})
@@ -1240,7 +1240,7 @@ export function WatchMatrix({
               aria-label="Rows per page"
               className="w-24"
             >
-              <SelectValue />
+              <SelectValue>{(val) => `${val} / page`}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="10">10 / page</SelectItem>
@@ -1250,33 +1250,35 @@ export function WatchMatrix({
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-center gap-1.5">
-            <Button
-              id="matrix-prev-page"
-              variant="outline"
-              size="xs"
-              aria-disabled={clampedPageIndex === 0}
-              onClick={() => {
-                if (clampedPageIndex > 0)
-                  setPageIndex((p) => Math.max(0, p - 1))
-              }}
-            >
-              <IconChevronLeft className="mr-0.5 size-3" /> Previous
-            </Button>
-            <Button
-              id="matrix-next-page"
-              variant="outline"
-              size="xs"
-              aria-disabled={clampedPageIndex >= pageCount - 1}
-              onClick={() => {
-                if (clampedPageIndex < pageCount - 1) {
-                  setPageIndex((p) => Math.min(pageCount - 1, p + 1))
-                }
-              }}
-            >
-              Next <IconChevronRight className="ml-0.5 size-3" />
-            </Button>
-          </div>
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center sm:gap-1.5">
+          <Button
+            id="matrix-prev-page"
+            variant="outline"
+            size="sm"
+            className="w-full sm:w-auto"
+            aria-disabled={clampedPageIndex === 0}
+            onClick={() => {
+              if (clampedPageIndex > 0)
+                setPageIndex((p) => Math.max(0, p - 1))
+            }}
+          >
+            <IconChevronLeft className="mr-0.5 size-3" /> Previous
+          </Button>
+          <Button
+            id="matrix-next-page"
+            variant="outline"
+            size="sm"
+            className="w-full sm:w-auto"
+            aria-disabled={clampedPageIndex >= pageCount - 1}
+            onClick={() => {
+              if (clampedPageIndex < pageCount - 1) {
+                setPageIndex((p) => Math.min(pageCount - 1, p + 1))
+              }
+            }}
+          >
+            Next <IconChevronRight className="ml-0.5 size-3" />
+          </Button>
+        </div>
       </div>
 
       {/* Shared Media Detail Sheet & Purge Dialog */}

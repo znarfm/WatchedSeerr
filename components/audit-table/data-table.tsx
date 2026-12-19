@@ -594,10 +594,51 @@ export function DataTable({
     searchInputRef.current?.focus()
   }
 
+  const metricsScrollRef = React.useRef<HTMLDivElement>(null)
+  const [metricsFade, setMetricsFade] = React.useState({
+    left: false,
+    right: true,
+  })
+
+  const updateMetricsFade = React.useCallback(() => {
+    const el = metricsScrollRef.current
+    if (!el) return
+    const left = el.scrollLeft > 4
+    const right = el.scrollLeft + el.clientWidth < el.scrollWidth - 4
+    setMetricsFade((prev) =>
+      prev.left === left && prev.right === right ? prev : { left, right }
+    )
+  }, [])
+
+  React.useEffect(() => {
+    updateMetricsFade()
+    window.addEventListener("resize", updateMetricsFade)
+    return () => window.removeEventListener("resize", updateMetricsFade)
+  }, [updateMetricsFade])
+
   return (
     <div className="space-y-4">
       {/* Metric Summary Cards */}
-      <div className="flex touch-pan-x snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-6">
+      <div className="relative">
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-y-0 left-0 z-10 w-6 bg-linear-to-r from-background to-transparent transition-opacity duration-150 sm:hidden",
+            metricsFade.left ? "opacity-100" : "opacity-0"
+          )}
+        />
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-y-0 right-0 z-10 w-6 bg-linear-to-l from-background to-transparent transition-opacity duration-150 sm:hidden",
+            metricsFade.right ? "opacity-100" : "opacity-0"
+          )}
+        />
+        <div
+          ref={metricsScrollRef}
+          onScroll={updateMetricsFade}
+          className="flex touch-pan-x snap-x snap-mandatory gap-2.5 overflow-x-auto pb-1 sm:grid sm:grid-cols-3 sm:gap-4 sm:overflow-visible sm:pb-0 lg:grid-cols-6"
+        >
         <button
           id="stat-filter-total"
           type="button"
@@ -778,6 +819,7 @@ export function DataTable({
             </CardContent>
           </Card>
         </button>
+        </div>
       </div>
 
       <Separator />
@@ -1801,8 +1843,8 @@ export function DataTable({
       )}
 
       {/* Pagination Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs text-muted-foreground">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col gap-2.5 px-1 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        <div className="flex w-full items-center justify-between gap-4 sm:w-auto sm:justify-start">
           <div className="font-mono tabular-nums">
             Page {table.state.pagination.pageIndex + 1} of{" "}
             {Math.max(1, table.getPageCount())} (
@@ -1821,7 +1863,7 @@ export function DataTable({
               aria-label="Rows per page"
               className="w-24"
             >
-              <SelectValue />
+              <SelectValue>{(val) => `${val} / page`}</SelectValue>
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="10">10 / page</SelectItem>
@@ -1831,11 +1873,12 @@ export function DataTable({
             </SelectContent>
           </Select>
         </div>
-        <div className="flex items-center gap-1.5">
+        <div className="grid w-full grid-cols-2 gap-2 sm:flex sm:w-auto sm:items-center sm:gap-1.5">
           <Button
             id="audit-pagination-prev"
             variant="outline"
-            size="xs"
+            size="sm"
+            className="w-full sm:w-auto"
             aria-disabled={!table.getCanPreviousPage()}
             onClick={() => {
               if (table.getCanPreviousPage()) table.previousPage()
@@ -1846,7 +1889,8 @@ export function DataTable({
           <Button
             id="audit-pagination-next"
             variant="outline"
-            size="xs"
+            size="sm"
+            className="w-full sm:w-auto"
             aria-disabled={!table.getCanNextPage()}
             onClick={() => {
               if (table.getCanNextPage()) table.nextPage()

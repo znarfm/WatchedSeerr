@@ -64,28 +64,45 @@ export function NavHeader() {
         isVisible ? "translate-y-0" : "-translate-y-full"
       )}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Link
-          id="nav-brand-link"
-          href="/"
-          className="flex min-w-0 items-center gap-2.5 transition-opacity select-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:gap-3"
-        >
-          <Logo />
-          <span className="truncate font-title text-xs font-semibold tracking-tight uppercase sm:text-sm">
-            WatchedSeerr
-          </span>
-        </Link>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex items-center justify-between gap-2 sm:min-w-0">
+          <Link
+            id="nav-brand-link"
+            href="/"
+            className="flex min-w-0 items-center gap-2.5 transition-opacity select-none hover:opacity-90 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none sm:gap-3"
+          >
+            <Logo className="size-7 sm:size-8" />
+            <span className="truncate font-title text-xs font-semibold tracking-tight uppercase sm:text-sm">
+              WatchedSeerr
+            </span>
+          </Link>
+
+          <div className="sm:hidden">
+            <Button
+              type="button"
+              variant="outline"
+              size="icon-sm"
+              aria-label="Toggle theme"
+              onClick={() =>
+                setTheme(resolvedTheme === "dark" ? "light" : "dark")
+              }
+            >
+              <IconMoon className="size-3.5 dark:hidden" />
+              <IconSun className="hidden size-3.5 dark:block" />
+            </Button>
+          </div>
+        </div>
 
         <nav
           aria-label="Main Navigation"
-          className="flex shrink-0 items-center gap-1.5 sm:gap-2"
+          className="grid w-full grid-cols-2 gap-1.5 sm:flex sm:w-auto sm:shrink-0 sm:items-center sm:gap-2"
         >
           <Link
             id="nav-audit-queue"
             href="/"
             aria-current={isQueue ? "page" : undefined}
             className={cn(
-              "flex h-8 items-center gap-1.5 px-2.5 text-xs font-medium transition-colors select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-97 sm:h-7",
+              "flex h-9 items-center justify-center gap-1.5 px-2.5 text-xs font-medium transition-colors select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-97 sm:h-7 sm:justify-start",
               isQueue
                 ? "border border-primary bg-primary/10 text-primary"
                 : "border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -99,7 +116,7 @@ export function NavHeader() {
             href="/matrix"
             aria-current={isMatrix ? "page" : undefined}
             className={cn(
-              "flex h-8 items-center gap-1.5 px-2.5 text-xs font-medium transition-colors select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-97 sm:h-7",
+              "flex h-9 items-center justify-center gap-1.5 px-2.5 text-xs font-medium transition-colors select-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none active:scale-97 sm:h-7 sm:justify-start",
               isMatrix
                 ? "border border-primary bg-primary/10 text-primary"
                 : "border border-border text-muted-foreground hover:bg-muted hover:text-foreground"
@@ -108,28 +125,30 @@ export function NavHeader() {
             <IconLayoutGrid className="size-3.5" />
             Watch Matrix
           </Link>
-          <TooltipProvider>
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    id="nav-theme-toggle"
-                    type="button"
-                    variant="outline"
-                    size="icon-sm"
-                    aria-label="Toggle theme"
-                    onClick={() =>
-                      setTheme(resolvedTheme === "dark" ? "light" : "dark")
-                    }
-                  >
-                    <IconMoon className="size-3.5 dark:hidden" />
-                    <IconSun className="hidden size-3.5 dark:block" />
-                  </Button>
-                }
-              />
-              <TooltipContent side="bottom">Toggle theme (D)</TooltipContent>
-            </Tooltip>
-          </TooltipProvider>
+          <div className="hidden sm:block">
+            <TooltipProvider>
+              <Tooltip>
+                <TooltipTrigger
+                  render={
+                    <Button
+                      id="nav-theme-toggle"
+                      type="button"
+                      variant="outline"
+                      size="icon-sm"
+                      aria-label="Toggle theme"
+                      onClick={() =>
+                        setTheme(resolvedTheme === "dark" ? "light" : "dark")
+                      }
+                    >
+                      <IconMoon className="size-3.5 dark:hidden" />
+                      <IconSun className="hidden size-3.5 dark:block" />
+                    </Button>
+                  }
+                />
+                <TooltipContent side="bottom">Toggle theme (D)</TooltipContent>
+              </Tooltip>
+            </TooltipProvider>
+          </div>
         </nav>
       </div>
     </header>
