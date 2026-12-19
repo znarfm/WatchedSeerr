@@ -320,6 +320,22 @@ export function WatchMatrix({
 
   useTableShortcuts(visibleSearchInputRef, handleRefresh)
 
+  const matrixScrollRef = React.useRef<HTMLDivElement>(null)
+  const [matrixCanScrollRight, setMatrixCanScrollRight] = React.useState(false)
+
+  const updateMatrixScrollFade = React.useCallback(() => {
+    const el = matrixScrollRef.current
+    if (!el) return
+    const canRight = el.scrollLeft + el.clientWidth < el.scrollWidth - 4
+    setMatrixCanScrollRight((prev) => (prev === canRight ? prev : canRight))
+  }, [])
+
+  React.useEffect(() => {
+    updateMatrixScrollFade()
+    window.addEventListener("resize", updateMatrixScrollFade)
+    return () => window.removeEventListener("resize", updateMatrixScrollFade)
+  }, [updateMatrixScrollFade])
+
   // Reconcile user columns from current data
   const userColumns = React.useMemo(() => deriveMatrixUsers(data), [data])
 
@@ -676,6 +692,77 @@ export function WatchMatrix({
                         </SelectContent>
                       </Select>
                     </div>
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="matrix-sort-mobile"
+                        className="text-xs font-medium text-muted-foreground"
+                      >
+                        Sort By
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <Select
+                          value={sortField}
+                          onValueChange={(val) => {
+                            if (val) {
+                              setSortField(val)
+                              setPageIndex(0)
+                            }
+                          }}
+                        >
+                          <SelectTrigger
+                            id="matrix-sort-mobile"
+                            size="lg"
+                            surface="background"
+                            className="flex-1"
+                          >
+                            <SelectValue placeholder="Default Order">
+                              {(val: string | null) => {
+                                if (!val || val === "default")
+                                  return "Default Order"
+                                if (val === "title") return "Title"
+                                const match = userColumns.find(
+                                  (u) => u.key === val
+                                )
+                                return match ? `${match.username} %` : val
+                              }}
+                            </SelectValue>
+                          </SelectTrigger>
+                          <SelectContent alignItemWithTrigger={false}>
+                            <SelectItem value="default">
+                              Default Order
+                            </SelectItem>
+                            <SelectItem value="title">Title</SelectItem>
+                            {userColumns.map((col) => (
+                              <SelectItem key={col.key} value={col.key}>
+                                {col.username} %
+                              </SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon-lg"
+                          disabled={sortField === "default"}
+                          aria-label={
+                            sortDir === "desc"
+                              ? "Sort descending (switch to ascending)"
+                              : "Sort ascending (switch to descending)"
+                          }
+                          onClick={() => {
+                            if (sortField === "default") return
+                            setSortDir((d) => (d === "asc" ? "desc" : "asc"))
+                          }}
+                        >
+                          {sortDir === "desc" ? (
+                            <IconArrowDown className="size-4" />
+                          ) : (
+                            <IconArrowUp className="size-4" />
+                          )}
+                        </Button>
+                      </div>
+                    </div>
                     <DrawerClose
                       render={
                         <Button
@@ -915,7 +1002,19 @@ export function WatchMatrix({
       </div>
 
       {/* 2D Matrix Table */}
-      <div className="overflow-x-auto border border-border">
+      <div className="relative">
+        <div
+          aria-hidden="true"
+          className={cn(
+            "pointer-events-none absolute inset-y-0 right-0 z-20 w-6 bg-linear-to-l from-background to-transparent transition-opacity duration-150 sm:hidden",
+            matrixCanScrollRight ? "opacity-100" : "opacity-0"
+          )}
+        />
+        <div
+          ref={matrixScrollRef}
+          onScroll={updateMatrixScrollFade}
+          className="touch-pan-x overflow-x-auto border border-border"
+        >
         <Table>
           <TableHeader>
             <TableRow variant="muted">
@@ -965,7 +1064,7 @@ export function WatchMatrix({
                         : "descending"
                       : "none"
                   }
-                  className="min-w-30"
+                  className="min-w-18 sm:min-w-30"
                 >
                   <Button
                     type="button"
@@ -982,9 +1081,9 @@ export function WatchMatrix({
                         {getUserInitials(col.username)}
                       </AvatarFallback>
                     </Avatar>
-                    <div className="flex items-center gap-1">
+                    <div className="flex items-center gap-0.5 sm:gap-1">
                       <span
-                        className="max-w-22.5 truncate"
+                        className="max-w-14 truncate sm:max-w-22.5"
                         title={col.username}
                       >
                         {col.username}
@@ -1177,14 +1276,19 @@ export function WatchMatrix({
                                   isRequester && "ring-1 ring-primary/60"
                                 )}
                               >
-                                <span className="flex items-center gap-1">
-                                  <span>{progress}%</span>
-                                  {isRequester && (
-                                    <span className="rounded-none bg-primary px-1 text-3xs font-bold text-primary-foreground">
-                                      REQ
+                                  <span className="flex items-center gap-0.5 sm:gap-1">
+                                    <span className="font-mono tabular-nums">
+                                      {progress}%
                                     </span>
-                                  )}
-                                </span>
+                                    {isRequester && (
+                                      <span className="rounded-none bg-primary px-1 text-3xs font-bold text-primary-foreground">
+                                        <span className="sm:hidden">R</span>
+                                        <span className="hidden sm:inline">
+                                          REQ
+                                        </span>
+                                      </span>
+                                    )}
+                                  </span>
                               </span>
                             </TooltipTrigger>
                             <TooltipContent>
@@ -1215,6 +1319,7 @@ export function WatchMatrix({
             )}
           </TableBody>
         </Table>
+        </div>
       </div>
 
       {/* Pagination Footer */}

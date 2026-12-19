@@ -38,7 +38,12 @@ export default function MatrixLoading() {
       </div>
 
       {/* 10-Row Matrix Table Skeleton with Sticky Media Column + 4 User Columns */}
-      <div className="overflow-x-auto border border-border bg-card">
+      <div className="relative">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 z-20 w-6 bg-linear-to-l from-background to-transparent sm:hidden"
+        />
+        <div className="overflow-x-auto border border-border bg-card">
         <Table>
           <TableHeader>
             <TableRow>
@@ -55,7 +60,7 @@ export default function MatrixLoading() {
                   bordered
                   align="center"
                   padding="default"
-                  className="min-w-30"
+                  className="min-w-18 sm:min-w-30"
                 >
                   <div className="flex flex-col items-center gap-1">
                     <Skeleton className="size-6" />
@@ -95,6 +100,7 @@ export default function MatrixLoading() {
             ))}
           </TableBody>
         </Table>
+        </div>
       </div>
 
       {/* Pagination Footer Skeleton */}
