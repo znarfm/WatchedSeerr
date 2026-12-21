@@ -10,6 +10,15 @@ export function getWhitelistedItems(): WhitelistItem[] {
   }
 }
 
+export function getWhitelistedIds(): Set<string> {
+  try {
+    const rows = db.select({ id: whitelist.id }).from(whitelist).all()
+    return new Set(rows.map((r) => r.id))
+  } catch {
+    return new Set()
+  }
+}
+
 export function isItemWhitelisted(id: string): boolean {
   try {
     const row = db.select().from(whitelist).where(eq(whitelist.id, id)).get()

@@ -57,7 +57,7 @@ describe("User Reconciliation and Watch Status Seam", () => {
 
       assert.equal(
         capturedUrls[0],
-        "http://jellyfin.test/Items?Recursive=true&IncludeItemTypes=Movie,Series&CollapseBoxSetItems=false&Fields=ProviderIds,ProductionYear,RunTimeTicks,Path,Overview,Genres,MediaStreams,MediaSources,Size,ImageTags&EnableUserData=false&StartIndex=0&Limit=2000"
+        "http://jellyfin.test/Items?Recursive=true&IncludeItemTypes=Movie,Series&CollapseBoxSetItems=false&Fields=ProviderIds,ProductionYear,RunTimeTicks,Overview,Genres,MediaStreams,MediaSources,Size,ImageTags&EnableUserData=false&StartIndex=0&Limit=2000"
       )
       assert.equal(
         capturedUrls[1],

@@ -73,8 +73,11 @@ export function buildEpisodeSubRows(
   householdLastPlayedDates: Map<string, string>
 } {
   let seriesMostRecentDate: string | undefined
+  let seriesMostRecentMs = -Infinity
   let reqLatestDate: string | undefined = item.requesterState.lastPlayedDate
+  let reqLatestMs = reqLatestDate ? Date.parse(reqLatestDate) : -Infinity
   const hhLatestDates = new Map<string, string>()
+  const hhLatestMs = new Map<string, number>()
 
   const subRows: AuditMediaItem[] = episodes.map((ep) => {
     const sNum = String(ep.seasonNumber).padStart(2, "0")
@@ -103,32 +106,45 @@ export function buildEpisodeSubRows(
           }))
 
     if (epRequesterState.lastPlayedDate) {
+      const ms = Date.parse(epRequesterState.lastPlayedDate)
       if (
         !reqLatestDate ||
-        new Date(epRequesterState.lastPlayedDate) > new Date(reqLatestDate)
+        (!isNaN(ms) && (isNaN(reqLatestMs) || ms > reqLatestMs))
       ) {
         reqLatestDate = epRequesterState.lastPlayedDate
+        reqLatestMs = ms
       }
     }
 
     for (const h of epHouseholdStates) {
       if (h.lastPlayedDate) {
-        const cur = hhLatestDates.get(h.userId)
-        if (!cur || new Date(h.lastPlayedDate) > new Date(cur)) {
+        const curMs = hhLatestMs.get(h.userId)
+        const ms = Date.parse(h.lastPlayedDate)
+        if (
+          curMs === undefined ||
+          (!isNaN(ms) && (isNaN(curMs) || ms > curMs))
+        ) {
           hhLatestDates.set(h.userId, h.lastPlayedDate)
+          hhLatestMs.set(h.userId, ms)
         }
       }
     }
 
     let epMostRecentPlayedDate: string | undefined =
       epRequesterState.lastPlayedDate
+    let epMostRecentPlayedMs = epMostRecentPlayedDate
+      ? Date.parse(epMostRecentPlayedDate)
+      : -Infinity
     for (const h of epHouseholdStates) {
       if (h.lastPlayedDate) {
+        const ms = Date.parse(h.lastPlayedDate)
         if (
           !epMostRecentPlayedDate ||
-          new Date(h.lastPlayedDate) > new Date(epMostRecentPlayedDate)
+          (!isNaN(ms) &&
+            (isNaN(epMostRecentPlayedMs) || ms > epMostRecentPlayedMs))
         ) {
           epMostRecentPlayedDate = h.lastPlayedDate
+          epMostRecentPlayedMs = ms
         }
       }
     }
@@ -136,9 +152,12 @@ export function buildEpisodeSubRows(
     if (epMostRecentPlayedDate) {
       if (
         !seriesMostRecentDate ||
-        new Date(epMostRecentPlayedDate) > new Date(seriesMostRecentDate)
+        (!isNaN(epMostRecentPlayedMs) &&
+          (isNaN(seriesMostRecentMs) ||
+            epMostRecentPlayedMs > seriesMostRecentMs))
       ) {
         seriesMostRecentDate = epMostRecentPlayedDate
+        seriesMostRecentMs = epMostRecentPlayedMs
       }
     }
 
