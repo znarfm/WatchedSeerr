@@ -32,11 +32,6 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { Progress } from "@/components/ui/progress"
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar"
 import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
-import {
   IconBookmark,
   IconBookmarkFilled,
   IconClock,
@@ -389,17 +384,16 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
 
       return (
         <div className="flex items-center -space-x-1.5 overflow-hidden">
-          {activeHousehold.map((user) => (
-            <Tooltip key={user.userId}>
-              <TooltipTrigger
-                render={
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-2xs"
-                    aria-label={`${user.username}: ${user.status.replace("_", " ")} (${user.progressPercent}%)`}
-                  />
-                }
+          {activeHousehold.map((user) => {
+            const label = `${user.username}: ${user.status.replace("_", " ")} (${user.progressPercent}%)`
+            return (
+              <Button
+                key={user.userId}
+                type="button"
+                variant="ghost"
+                size="icon-2xs"
+                aria-label={label}
+                title={label}
               >
                 <Avatar size="xs" ringed>
                   {user.avatarUrl && (
@@ -409,13 +403,9 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
                     {getUserInitials(user.username)}
                   </AvatarFallback>
                 </Avatar>
-              </TooltipTrigger>
-              <TooltipContent>
-                {user.username}: {user.status.replace("_", " ")} (
-                {user.progressPercent}%)
-              </TooltipContent>
-            </Tooltip>
-          ))}
+              </Button>
+            )
+          })}
         </div>
       )
     },
@@ -573,70 +563,52 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
           onClick={(e) => e.stopPropagation()}
         >
           {!isSubRow && (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    size="icon"
-                    variant="ghost"
-                    className="size-9 sm:size-7"
-                    aria-label={
-                      item.isWhitelisted
-                        ? "Remove whitelist"
-                        : "Add to whitelist"
-                    }
-                    aria-disabled={meta?.isPending}
-                    aria-busy={meta?.isPending}
-                    onClick={() => {
-                      if (!meta?.isPending) meta?.onToggleWhitelist(item)
-                    }}
-                  />
-                }
-              >
-                {item.isWhitelisted ? (
-                  <IconBookmarkFilled className="size-4 text-status-warning" />
-                ) : (
-                  <IconBookmark className="size-4" />
-                )}
-              </TooltipTrigger>
-              <TooltipContent>
-                {item.isWhitelisted ? "Remove whitelist" : "Add to whitelist"}
-              </TooltipContent>
-            </Tooltip>
+            <Button
+              size="icon"
+              variant="ghost"
+              className="size-9 sm:size-7"
+              aria-label={
+                item.isWhitelisted ? "Remove whitelist" : "Add to whitelist"
+              }
+              title={
+                item.isWhitelisted ? "Remove whitelist" : "Add to whitelist"
+              }
+              aria-disabled={meta?.isPending}
+              aria-busy={meta?.isPending}
+              onClick={() => {
+                if (!meta?.isPending) meta?.onToggleWhitelist(item)
+              }}
+            >
+              {item.isWhitelisted ? (
+                <IconBookmarkFilled className="size-4 text-status-warning" />
+              ) : (
+                <IconBookmark className="size-4" />
+              )}
+            </Button>
           )}
 
           {!meta?.disableDelete && (
-            <Tooltip>
-              <TooltipTrigger
-                render={
-                  <Button
-                    size="icon-sm"
-                    variant="ghost-danger"
-                    className="size-9 sm:size-7"
-                    aria-label={deleteLabel}
-                    disabled={isDeleteBlocked}
-                    aria-disabled={meta?.isPending || isDeleteBlocked}
-                    aria-busy={meta?.isPending}
-                    onClick={() => {
-                      if (meta?.isPending) return
-                      if (isSubRow) {
-                        meta?.onDelete(
-                          item,
-                          "single_episode",
-                          sonarrEpisodeFileId
-                        )
-                      } else {
-                        if (isDeleteBlocked) return
-                        meta?.onDelete(item, "all")
-                      }
-                    }}
-                  />
+            <Button
+              size="icon-sm"
+              variant="ghost-danger"
+              className="size-9 sm:size-7"
+              aria-label={deleteLabel}
+              title={deleteLabel}
+              disabled={isDeleteBlocked}
+              aria-disabled={meta?.isPending || isDeleteBlocked}
+              aria-busy={meta?.isPending}
+              onClick={() => {
+                if (meta?.isPending) return
+                if (isSubRow) {
+                  meta?.onDelete(item, "single_episode", sonarrEpisodeFileId)
+                } else {
+                  if (isDeleteBlocked) return
+                  meta?.onDelete(item, "all")
                 }
-              >
-                <IconTrash className="size-4" />
-              </TooltipTrigger>
-              <TooltipContent>{deleteLabel}</TooltipContent>
-            </Tooltip>
+              }}
+            >
+              <IconTrash className="size-4" />
+            </Button>
           )}
         </div>
       )

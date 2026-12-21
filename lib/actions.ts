@@ -4,9 +4,8 @@ import { revalidatePath } from "next/cache"
 import { isMediaWhitelisted, toggleWhitelistItem } from "@/lib/whitelist"
 import {
   clearEpisodeCache,
-  EPISODE_CACHE_TTL_MS,
-  episodeCache,
-  MAX_EPISODE_CACHE_SIZE,
+  getEpisodeCacheEntry,
+  setEpisodeCacheEntry,
 } from "@/lib/episode-cache"
 import {
   toggleWhitelistSchema,
@@ -124,8 +123,8 @@ export async function getSeriesEpisodesAction(
       normalizedHousehold,
     ])
 
-    const cached = episodeCache.get(cacheKey)
-    if (cached && Date.now() < cached.expiresAt) {
+    const cached = getEpisodeCacheEntry(cacheKey)
+    if (cached) {
       return { success: true, episodes: cached.data }
     }
 
@@ -294,14 +293,7 @@ export async function getSeriesEpisodesAction(
         a.seasonNumber - b.seasonNumber || a.episodeNumber - b.episodeNumber
     )
 
-    if (episodeCache.size >= MAX_EPISODE_CACHE_SIZE) {
-      clearEpisodeCache()
-    }
-
-    episodeCache.set(cacheKey, {
-      data: episodes,
-      expiresAt: Date.now() + EPISODE_CACHE_TTL_MS,
-    })
+    setEpisodeCacheEntry(cacheKey, episodes)
 
     return { success: true, episodes }
   } catch (error) {

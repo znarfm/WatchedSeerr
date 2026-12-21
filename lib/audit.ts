@@ -1,6 +1,6 @@
 import { JellyfinClient } from "./clients/jellyfin"
 import { SeerrClient } from "./clients/seerr"
-import { isItemWhitelisted } from "./whitelist"
+import { getWhitelistedIds } from "./whitelist"
 import { calculateDaysAgo } from "./utils"
 import type {
   AuditMediaItem,
@@ -25,9 +25,13 @@ interface AuditOptions {
 
 const AUDIT_CACHE_TTL_MS = 60_000
 let cachedAuditReport: { report: AuditReport; expiresAt: number } | null = null
+let inFlightAuditPromise: Promise<AuditReport> | null = null
+let auditCacheGeneration = 0
 
 export function invalidateAuditCache() {
+  auditCacheGeneration++
   cachedAuditReport = null
+  inFlightAuditPromise = null
 }
 
 export function buildMediaExternalLinks(params: {
@@ -163,16 +167,37 @@ export function normalizeVideoQuality(
 }
 
 // Persistent process-level cache for TMDB details (survives requests while server runs)
-const titleDetailsCache = new Map<
-  string,
-  {
-    title: string
-    year?: number
-    posterPath?: string
-    overview?: string
-    genres?: string[]
+interface TitleDetailsCacheEntry {
+  title: string
+  year?: number
+  posterPath?: string
+  overview?: string
+  genres?: string[]
+}
+
+const MAX_TITLE_DETAILS_CACHE_SIZE = 2000
+const titleDetailsCache = new Map<string, TitleDetailsCacheEntry>()
+
+function getTitleDetailsCache(
+  key: string
+): TitleDetailsCacheEntry | undefined {
+  const entry = titleDetailsCache.get(key)
+  if (entry !== undefined) {
+    titleDetailsCache.delete(key)
+    titleDetailsCache.set(key, entry)
   }
->()
+  return entry
+}
+
+function setTitleDetailsCache(key: string, value: TitleDetailsCacheEntry) {
+  if (titleDetailsCache.has(key)) {
+    titleDetailsCache.delete(key)
+  } else if (titleDetailsCache.size >= MAX_TITLE_DETAILS_CACHE_SIZE) {
+    const oldestKey = titleDetailsCache.keys().next().value
+    if (oldestKey !== undefined) titleDetailsCache.delete(oldestKey)
+  }
+  titleDetailsCache.set(key, value)
+}
 
 export { calculateDaysAgo, buildEpisodeSubRows } from "./utils"
 
@@ -250,13 +275,42 @@ export async function auditMedia(
     options.ghostThresholdDays !== undefined ||
     options.conflictThresholdDays !== undefined
 
-  if (
-    !hasCustomOptions &&
-    cachedAuditReport &&
-    Date.now() < cachedAuditReport.expiresAt
-  ) {
-    return cachedAuditReport.report
+  if (!hasCustomOptions) {
+    if (cachedAuditReport && Date.now() < cachedAuditReport.expiresAt) {
+      return cachedAuditReport.report
+    }
+    if (inFlightAuditPromise) {
+      return inFlightAuditPromise
+    }
   }
+
+  const generation = auditCacheGeneration
+  const promise = runAuditMedia(options)
+
+  if (!hasCustomOptions) {
+    const trackedPromise = promise
+      .then((report) => {
+        if (generation === auditCacheGeneration) {
+          cachedAuditReport = {
+            report,
+            expiresAt: Date.now() + AUDIT_CACHE_TTL_MS,
+          }
+        }
+        return report
+      })
+      .finally(() => {
+        if (inFlightAuditPromise === trackedPromise) {
+          inFlightAuditPromise = null
+        }
+      })
+    inFlightAuditPromise = trackedPromise
+    return trackedPromise
+  }
+
+  return promise
+}
+
+async function runAuditMedia(options: AuditOptions): Promise<AuditReport> {
 
   const ghostThreshold =
     options.ghostThresholdDays ?? Number(process.env.GHOST_THRESHOLD_DAYS || 30)
@@ -386,7 +440,7 @@ export async function auditMedia(
           const yearStr = details.releaseDate || details.firstAirDate
           const year = yearStr ? new Date(yearStr).getFullYear() : undefined
           const genres = details.genres?.map((g) => g.name).filter(Boolean)
-          titleDetailsCache.set(key, {
+          setTitleDetailsCache(key, {
             title,
             year: isNaN(year!) ? undefined : year,
             posterPath: details.posterPath,
@@ -394,7 +448,7 @@ export async function auditMedia(
             genres,
           })
         } catch {
-          titleDetailsCache.set(key, { title: `TMDB ${tmdbId}` })
+          setTitleDetailsCache(key, { title: `TMDB ${tmdbId}` })
         }
       })
     )
@@ -448,6 +502,7 @@ export async function auditMedia(
     userMap.set(jUser.Name.toLowerCase(), jUser)
   }
 
+  const whitelistedIds = getWhitelistedIds()
   const auditItems: AuditMediaItem[] = []
   const seenTvTmdbIds = new Set<number>()
   const matchedJfItemIds = new Set<string>()
@@ -490,7 +545,7 @@ export async function auditMedia(
     } = params
 
     const cached = tmdbId
-      ? titleDetailsCache.get(`${mediaType}-${tmdbId}`)
+      ? getTitleDetailsCache(`${mediaType}-${tmdbId}`)
       : undefined
     const title =
       jellyfinItem.Name ||
@@ -545,6 +600,7 @@ export async function auditMedia(
     }
 
     let mostRecentPlayedDate: string | undefined
+    let mostRecentPlayedMs = -Infinity
 
     for (const jUser of jellyfinUsers) {
       const isRequester = !isUnrequested && matchedJellyfinUser?.Id === jUser.Id
@@ -563,11 +619,14 @@ export async function auditMedia(
       const rawLastPlayed = userItem.UserData?.LastPlayedDate
       const lastPlayed = status === "unplayed" ? undefined : rawLastPlayed
       if (lastPlayed) {
+        const lastPlayedMs = Date.parse(lastPlayed)
         if (
           !mostRecentPlayedDate ||
-          new Date(lastPlayed) > new Date(mostRecentPlayedDate)
+          (!isNaN(lastPlayedMs) &&
+            (isNaN(mostRecentPlayedMs) || lastPlayedMs > mostRecentPlayedMs))
         ) {
           mostRecentPlayedDate = lastPlayed
+          mostRecentPlayedMs = lastPlayedMs
         }
       }
 
@@ -641,7 +700,7 @@ export async function auditMedia(
       }
     }
 
-    const whitelisted = isItemWhitelisted(itemIdentifier)
+    const whitelisted = whitelistedIds.has(itemIdentifier)
 
     let finalAvatarUrl = requesterAvatarUrl
     if (!finalAvatarUrl && matchedJellyfinUser) {
@@ -773,15 +832,19 @@ export async function auditMedia(
     )
   }
 
-  const safeCount = auditItems.filter((i) => i.conflictStatus === "safe").length
-  const newCount = auditItems.filter((i) => i.conflictStatus === "new").length
-  const conflictCount = auditItems.filter(
-    (i) => i.conflictStatus === "conflict"
-  ).length
-  const ghostCount = auditItems.filter(
-    (i) => i.conflictStatus === "ghost"
-  ).length
-  const whitelistedCount = auditItems.filter((i) => i.isWhitelisted).length
+  let safeCount = 0
+  let newCount = 0
+  let conflictCount = 0
+  let ghostCount = 0
+  let whitelistedCount = 0
+
+  for (const item of auditItems) {
+    if (item.conflictStatus === "safe") safeCount++
+    else if (item.conflictStatus === "new") newCount++
+    else if (item.conflictStatus === "conflict") conflictCount++
+    else if (item.conflictStatus === "ghost") ghostCount++
+    if (item.isWhitelisted) whitelistedCount++
+  }
 
   const report: AuditReport = {
     generatedAt: new Date().toISOString(),
@@ -792,13 +855,6 @@ export async function auditMedia(
     ghostCount,
     whitelistedCount,
     items: auditItems,
-  }
-
-  if (!hasCustomOptions) {
-    cachedAuditReport = {
-      report,
-      expiresAt: Date.now() + AUDIT_CACHE_TTL_MS,
-    }
   }
 
   return report

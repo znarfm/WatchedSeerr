@@ -1,32 +1,21 @@
 import {
+  createProxyImageCache,
   isSafeImageContentType,
   isSafeJellyfinId,
   isSafeTmdbPosterPath,
 } from "@/lib/proxy-utils"
 
-interface CacheEntry {
-  status: 200 | 404
-  body?: ArrayBuffer
-  contentType?: string
-  cacheControl: string
-  expiresAt: number
-}
+const MAX_POSTER_CACHE_BYTES = 64 * 1024 * 1024
 
 let lastFetchRef: typeof globalThis.fetch = globalThis.fetch
-const cache = new Map<string, CacheEntry>()
-
-function setCache(key: string, entry: CacheEntry) {
-  if (cache.has(key)) {
-    cache.delete(key)
-  } else if (cache.size >= 500) {
-    const oldestKey = cache.keys().next().value
-    if (oldestKey) cache.delete(oldestKey)
-  }
-  cache.set(key, entry)
-}
+const cache = createProxyImageCache({
+  maxEntries: 500,
+  maxBytes: MAX_POSTER_CACHE_BYTES,
+})
 
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url)
+  const parsedUrl = new URL(request.url)
+  const { searchParams } = parsedUrl
   const tmdbId = searchParams.get("tmdbId")
   const jellyfinItemId = searchParams.get("jellyfinItemId")
   const posterPath = searchParams.get("posterPath")
@@ -56,28 +45,24 @@ export async function GET(request: Request) {
     lastFetchRef = globalThis.fetch
   }
 
-  const cacheKey = `${globalThis.fetch === lastFetchRef ? "cached" : "fresh"}:${request.url}`
+  const cacheKey = `${globalThis.fetch === lastFetchRef ? "cached" : "fresh"}:${parsedUrl.pathname}${parsedUrl.search}`
   const cached = cache.get(cacheKey)
   if (cached) {
-    if (Date.now() < cached.expiresAt) {
-      if (cached.status === 200 && cached.body) {
-        return new Response(cached.body, {
-          status: 200,
-          headers: {
-            "Content-Type": cached.contentType || "image/jpeg",
-            "Cache-Control": cached.cacheControl,
-            "X-Content-Type-Options": "nosniff",
-          },
-        })
-      }
-      if (cached.status === 404) {
-        return Response.json(
-          { error: "Poster not found" },
-          { status: 404, headers: { "Cache-Control": "public, max-age=3600" } }
-        )
-      }
-    } else {
-      cache.delete(cacheKey)
+    if (cached.status === 200 && cached.body) {
+      return new Response(cached.body, {
+        status: 200,
+        headers: {
+          "Content-Type": cached.contentType || "image/jpeg",
+          "Cache-Control": cached.cacheControl,
+          "X-Content-Type-Options": "nosniff",
+        },
+      })
+    }
+    if (cached.status === 404) {
+      return Response.json(
+        { error: "Poster not found" },
+        { status: 404, headers: { "Cache-Control": "public, max-age=3600" } }
+      )
     }
   }
 
@@ -103,7 +88,7 @@ export async function GET(request: Request) {
       if (upstream.ok && isSafeImageContentType(contentType)) {
         const resolvedType = contentType || "image/jpeg"
         const body = await upstream.arrayBuffer()
-        setCache(cacheKey, {
+        cache.set(cacheKey, {
           status: 200,
           body,
           contentType: resolvedType,
@@ -135,7 +120,7 @@ export async function GET(request: Request) {
       if (upstream.ok && isSafeImageContentType(contentType)) {
         const resolvedType = contentType || "image/jpeg"
         const body = await upstream.arrayBuffer()
-        setCache(cacheKey, {
+        cache.set(cacheKey, {
           status: 200,
           body,
           contentType: resolvedType,
@@ -156,7 +141,7 @@ export async function GET(request: Request) {
     }
   }
 
-  setCache(cacheKey, {
+  cache.set(cacheKey, {
     status: 404,
     cacheControl: "public, max-age=3600",
     expiresAt: Date.now() + 10 * 60 * 1000,

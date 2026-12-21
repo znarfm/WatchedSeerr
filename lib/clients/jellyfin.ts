@@ -51,7 +51,7 @@ export class JellyfinClient {
 
     while (true) {
       const res = await this.request<JellyfinItemsResponse>(
-        `/Items?Recursive=true&IncludeItemTypes=Movie,Series&CollapseBoxSetItems=false&Fields=ProviderIds,ProductionYear,RunTimeTicks,Path,Overview,Genres,MediaStreams,MediaSources,Size,ImageTags&EnableUserData=false&StartIndex=${startIndex}&Limit=${limit}`
+        `/Items?Recursive=true&IncludeItemTypes=Movie,Series&CollapseBoxSetItems=false&Fields=ProviderIds,ProductionYear,RunTimeTicks,Overview,Genres,MediaStreams,MediaSources,Size,ImageTags&EnableUserData=false&StartIndex=${startIndex}&Limit=${limit}`
       )
       const items = res.Items || []
       allItems.push(...items)
@@ -139,13 +139,30 @@ export class JellyfinClient {
   }
 
   /**
-   * Fetches episode size and media stream metadata across the library in a single call
+   * Fetches episode size and media stream metadata across the library in pages
    * so parent TV Series items can aggregate total disk size and video resolution/codec.
    */
   async getAllEpisodesMetadata(): Promise<JellyfinItem[]> {
-    const res = await this.request<JellyfinItemsResponse>(
-      "/Items?Recursive=true&IncludeItemTypes=Episode&Fields=MediaSources,MediaStreams,Size&EnableUserData=false&EnableImages=false&EnableTotalRecordCount=false&Limit=10000"
-    )
-    return res.Items || []
+    const allItems: JellyfinItem[] = []
+    let startIndex = 0
+    const limit = 10000
+
+    while (true) {
+      const res = await this.request<JellyfinItemsResponse>(
+        `/Items?Recursive=true&IncludeItemTypes=Episode&Fields=MediaSources,MediaStreams,Size&EnableUserData=false&EnableImages=false&EnableTotalRecordCount=false&Limit=${limit}&StartIndex=${startIndex}`
+      )
+      const items = res.Items || []
+      allItems.push(...items)
+
+      if (
+        items.length < limit ||
+        (res.TotalRecordCount && allItems.length >= res.TotalRecordCount)
+      ) {
+        break
+      }
+      startIndex += limit
+    }
+
+    return allItems
   }
 }

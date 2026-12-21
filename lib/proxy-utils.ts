@@ -65,3 +65,66 @@ export function isPrivateOrInternalHost(hostname: string): boolean {
   if (a === 100 && b >= 64 && b <= 127) return true
   return false
 }
+
+export interface ProxyImageCacheEntry {
+  status: 200 | 404
+  body?: ArrayBuffer
+  contentType?: string
+  cacheControl: string
+  expiresAt: number
+}
+
+export function createProxyImageCache(options: {
+  maxEntries: number
+  maxBytes: number
+}) {
+  const { maxEntries, maxBytes } = options
+  const cache = new Map<string, ProxyImageCacheEntry>()
+  let totalBytes = 0
+
+  const entryBytes = (entry: ProxyImageCacheEntry) =>
+    entry.body ? entry.body.byteLength : 0
+
+  return {
+    get(key: string): ProxyImageCacheEntry | undefined {
+      const entry = cache.get(key)
+      if (!entry) return undefined
+      if (Date.now() >= entry.expiresAt) {
+        cache.delete(key)
+        totalBytes -= entryBytes(entry)
+        return undefined
+      }
+      cache.delete(key)
+      cache.set(key, entry)
+      return entry
+    },
+    set(key: string, entry: ProxyImageCacheEntry) {
+      const existing = cache.get(key)
+      if (existing) {
+        totalBytes -= entryBytes(existing)
+        cache.delete(key)
+      }
+
+      const bytes = entryBytes(entry)
+      if (bytes > maxBytes) return
+
+      while (
+        cache.size >= maxEntries ||
+        (totalBytes + bytes > maxBytes && cache.size > 0)
+      ) {
+        const oldestKey = cache.keys().next().value
+        if (oldestKey === undefined) break
+        const oldest = cache.get(oldestKey)
+        if (oldest) totalBytes -= entryBytes(oldest)
+        cache.delete(oldestKey)
+      }
+
+      cache.set(key, entry)
+      totalBytes += bytes
+    },
+    clear() {
+      cache.clear()
+      totalBytes = 0
+    },
+  }
+}

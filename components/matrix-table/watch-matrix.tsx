@@ -2,6 +2,7 @@
 "use client"
 
 import * as React from "react"
+import dynamic from "next/dynamic"
 import {
   Table,
   TableBody,
@@ -29,10 +30,11 @@ import {
   TooltipContent,
   TooltipTrigger,
 } from "@/components/ui/tooltip"
-import {
-  MediaDetailSheet,
-  type DeleteTarget,
-} from "@/components/media-detail-sheet"
+import type { DeleteTarget } from "@/components/media-detail-sheet"
+
+const MediaDetailSheet = dynamic(() =>
+  import("@/components/media-detail-sheet").then((m) => m.MediaDetailSheet)
+)
 import {
   IconSearch,
   IconArrowUp,
@@ -1387,25 +1389,27 @@ export function WatchMatrix({
       </div>
 
       {/* Shared Media Detail Sheet & Purge Dialog */}
-      <MediaDetailSheet
-        selectedItem={selectedItem}
-        disableDelete={effectiveDisableDelete}
-        onClose={() => setSelectedItem(null)}
-        onItemUpdated={(itemId, updates) => {
-          setData((prev) =>
-            prev.map((i) => (i.id === itemId ? { ...i, ...updates } : i))
-          )
-          setSelectedItem((prev) =>
-            prev && prev.id === itemId ? { ...prev, ...updates } : prev
-          )
-        }}
-        onItemDeleted={({ item }) => {
-          setData((prev) => prev.filter((i) => i.id !== item.id))
-          setSelectedItem(null)
-        }}
-        deleteCandidate={deleteCandidate}
-        onDeleteCandidateChange={setDeleteCandidate}
-      />
+      {(selectedItem || deleteCandidate) && (
+        <MediaDetailSheet
+          selectedItem={selectedItem}
+          disableDelete={effectiveDisableDelete}
+          onClose={() => setSelectedItem(null)}
+          onItemUpdated={(itemId, updates) => {
+            setData((prev) =>
+              prev.map((i) => (i.id === itemId ? { ...i, ...updates } : i))
+            )
+            setSelectedItem((prev) =>
+              prev && prev.id === itemId ? { ...prev, ...updates } : prev
+            )
+          }}
+          onItemDeleted={({ item }) => {
+            setData((prev) => prev.filter((i) => i.id !== item.id))
+            setSelectedItem(null)
+          }}
+          deleteCandidate={deleteCandidate}
+          onDeleteCandidateChange={setDeleteCandidate}
+        />
+      )}
     </div>
   )
 }

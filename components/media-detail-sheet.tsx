@@ -140,13 +140,17 @@ export function MediaDetailSheetBody({
   ): string | undefined => {
     if (!subRows || subRows.length === 0) return undefined
     let latest: string | undefined
+    let latestMs = -Infinity
     for (const sub of subRows) {
       const state = isRequester
         ? sub.requesterState
         : sub.householdStates.find((h) => h.userId === userId)
       const d = state?.lastPlayedDate
-      if (d && (!latest || new Date(d) > new Date(latest))) {
+      if (!d) continue
+      const ms = Date.parse(d)
+      if (!Number.isNaN(ms) && ms > latestMs) {
         latest = d
+        latestMs = ms
       }
     }
     return latest
@@ -155,20 +159,22 @@ export function MediaDetailSheetBody({
   const getLatestAcrossAllSubRows = (): string | undefined => {
     if (!subRows || subRows.length === 0) return undefined
     let latest: string | undefined
+    let latestMs = -Infinity
     for (const sub of subRows) {
-      if (
-        sub.requesterState?.lastPlayedDate &&
-        (!latest ||
-          new Date(sub.requesterState.lastPlayedDate) > new Date(latest))
-      ) {
-        latest = sub.requesterState.lastPlayedDate
+      const reqDate = sub.requesterState?.lastPlayedDate
+      if (reqDate) {
+        const ms = Date.parse(reqDate)
+        if (!Number.isNaN(ms) && ms > latestMs) {
+          latest = reqDate
+          latestMs = ms
+        }
       }
       for (const h of sub.householdStates) {
-        if (
-          h.lastPlayedDate &&
-          (!latest || new Date(h.lastPlayedDate) > new Date(latest))
-        ) {
+        if (!h.lastPlayedDate) continue
+        const ms = Date.parse(h.lastPlayedDate)
+        if (!Number.isNaN(ms) && ms > latestMs) {
           latest = h.lastPlayedDate
+          latestMs = ms
         }
       }
     }

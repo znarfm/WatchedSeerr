@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import dynamic from "next/dynamic"
 import {
   flexRender,
   useTable,
@@ -41,11 +42,13 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { useTableShortcuts } from "@/lib/hooks/use-table-shortcuts"
+import { useMediaQuery } from "@/lib/hooks/use-media-query"
 import { toast } from "@/components/ui/toast"
-import {
-  MediaDetailSheet,
-  type DeleteTarget,
-} from "@/components/media-detail-sheet"
+import type { DeleteTarget } from "@/components/media-detail-sheet"
+
+const MediaDetailSheet = dynamic(() =>
+  import("@/components/media-detail-sheet").then((m) => m.MediaDetailSheet)
+)
 import {
   auditTableFeatures,
   AuditPosterThumb,
@@ -154,6 +157,49 @@ export function computeMetricSizes(items: AuditMediaItem[]): MetricSizes {
     else if (item.conflictStatus === "ghost") ghostBytes += bytes
   }
   return { totalBytes, safeBytes, newBytes, conflictBytes, ghostBytes }
+}
+
+function computeMetrics(items: AuditMediaItem[]): {
+  counts: MetricCounts
+  sizes: MetricSizes
+} {
+  let safe = 0
+  let newCount = 0
+  let conflict = 0
+  let ghost = 0
+  let emptySeries = 0
+  let total = 0
+  let totalBytes = 0
+  let safeBytes = 0
+  let newBytes = 0
+  let conflictBytes = 0
+  let ghostBytes = 0
+  for (const item of items) {
+    if (isEmptySeries(item)) {
+      emptySeries++
+      continue
+    }
+    const bytes = item.sizeBytes ?? 0
+    total++
+    totalBytes += bytes
+    if (item.conflictStatus === "safe") {
+      safe++
+      safeBytes += bytes
+    } else if (item.conflictStatus === "new") {
+      newCount++
+      newBytes += bytes
+    } else if (item.conflictStatus === "conflict") {
+      conflict++
+      conflictBytes += bytes
+    } else if (item.conflictStatus === "ghost") {
+      ghost++
+      ghostBytes += bytes
+    }
+  }
+  return {
+    counts: { total, safe, newCount, conflict, ghost, emptySeries },
+    sizes: { totalBytes, safeBytes, newBytes, conflictBytes, ghostBytes },
+  }
 }
 
 export function isSearchShortcut(e: {
@@ -346,8 +392,11 @@ export function DataTable({
     pagination.pageIndex,
   ])
 
-  const metricCounts = React.useMemo(() => computeMetricCounts(data), [data])
-  const metricSizes = React.useMemo(() => computeMetricSizes(data), [data])
+  const { counts: metricCounts, sizes: metricSizes } = React.useMemo(
+    () => computeMetrics(data),
+    [data]
+  )
+  const isDesktop = useMediaQuery("(min-width: 640px)", true)
 
   const { uniqueRequesters, hasUnrequested } = React.useMemo(
     () => deriveRequesterOptions(data),
@@ -552,6 +601,8 @@ export function DataTable({
       disableDelete: effectiveDisableDelete,
     } satisfies TableMeta,
   })
+
+  const rowModel = table.getRowModel()
 
   const currentTypeFilter =
     (table.getColumn("mediaType")?.getFilterValue() as string) || "all"
@@ -1460,46 +1511,46 @@ export function DataTable({
       </div>
 
       {/* Mobile Card List (zero horizontal scroll) */}
-      <div className="divide-y divide-border border border-border sm:hidden">
-        {isRefreshing ? (
-          Array.from({ length: 6 }).map((_, idx) => (
-            <div
-              key={`mobile-skeleton-${idx}`}
-              className="flex items-start gap-2.5 p-3"
-            >
-              <Skeleton className="size-4 shrink-0" />
-              <Skeleton className="size-10 shrink-0" />
-              <div className="min-w-0 flex-1 space-y-2">
-                <Skeleton className="h-3.5 w-3/4" />
-                <Skeleton className="h-3 w-1/2" />
-                <Skeleton className="h-1 w-full" />
-              </div>
-            </div>
-          ))
-        ) : table.getRowModel().rows.length === 0 ? (
-          <div className="flex flex-col items-center justify-center gap-2 p-6 text-center text-xs">
-            <span className="text-muted-foreground">
-              {isFiltered
-                ? "No media matches the active filters."
-                : "No audited media found."}
-            </span>
-            {isFiltered && (
-              <Button
-                type="button"
-                variant="outline"
-                size="xs"
-                onClick={handleResetFilters}
+      {!isDesktop && (
+        <div className="divide-y divide-border border border-border sm:hidden">
+          {isRefreshing ? (
+            Array.from({ length: 6 }).map((_, idx) => (
+              <div
+                key={`mobile-skeleton-${idx}`}
+                className="flex items-start gap-2.5 p-3"
               >
-                <IconX className="mr-1 size-3" />
-                Reset filters
-              </Button>
-            )}
-          </div>
-        ) : (
-          table
-            .getRowModel()
-            .rows.filter((row) => row.depth === 0)
-            .map((row) => {
+                <Skeleton className="size-4 shrink-0" />
+                <Skeleton className="size-10 shrink-0" />
+                <div className="min-w-0 flex-1 space-y-2">
+                  <Skeleton className="h-3.5 w-3/4" />
+                  <Skeleton className="h-3 w-1/2" />
+                  <Skeleton className="h-1 w-full" />
+                </div>
+              </div>
+            ))
+          ) : rowModel.rows.length === 0 ? (
+            <div className="flex flex-col items-center justify-center gap-2 p-6 text-center text-xs">
+              <span className="text-muted-foreground">
+                {isFiltered
+                  ? "No media matches the active filters."
+                  : "No audited media found."}
+              </span>
+              {isFiltered && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="xs"
+                  onClick={handleResetFilters}
+                >
+                  <IconX className="mr-1 size-3" />
+                  Reset filters
+                </Button>
+              )}
+            </div>
+          ) : (
+            rowModel.rows
+              .filter((row) => row.depth === 0)
+              .map((row) => {
               const item = row.original
               const isSelected = row.getIsSelected()
               const isDeleteBlocked =
@@ -1670,8 +1721,10 @@ export function DataTable({
             })
         )}
       </div>
+      )}
 
       {/* Desktop TanStack Data Table */}
+      {isDesktop && (
       <div className="hidden overflow-x-auto border border-border sm:block">
         <Table>
           <TableHeader>
@@ -1724,7 +1777,7 @@ export function DataTable({
                   ))}
                 </TableRow>
               ))
-            ) : table.getRowModel().rows.length === 0 ? (
+            ) : rowModel.rows.length === 0 ? (
               <TableRow>
                 <TableCell
                   colSpan={table.getVisibleFlatColumns().length}
@@ -1751,7 +1804,7 @@ export function DataTable({
                 </TableCell>
               </TableRow>
             ) : (
-              table.getRowModel().rows.map((row) => (
+              rowModel.rows.map((row) => (
                 <React.Fragment key={row.id}>
                   <TableRow
                     data-state={row.getIsSelected() && "selected"}
@@ -1794,6 +1847,7 @@ export function DataTable({
           </TableBody>
         </Table>
       </div>
+      )}
 
       {/* Sticky Mobile Bulk Selection Bar (thumb zone) */}
       {table.getFilteredSelectedRowModel().rows.length > 0 && (
@@ -1902,38 +1956,40 @@ export function DataTable({
       </div>
 
       {/* Shared Media Detail Sheet & Purge Dialog */}
-      <MediaDetailSheet
-        selectedItem={selectedItem}
-        disableDelete={effectiveDisableDelete}
-        onClose={() => setSelectedItem(null)}
-        onItemUpdated={(itemId, updates) => {
-          setData((prev) =>
-            prev.map((i) => (i.id === itemId ? { ...i, ...updates } : i))
-          )
-          setSelectedItem((prev) =>
-            prev && prev.id === itemId ? { ...prev, ...updates } : prev
-          )
-        }}
-        onItemDeleted={({ item, target, episodeFileId }) => {
-          if (target === "single_episode" && episodeFileId) {
+      {(selectedItem || deleteCandidate) && (
+        <MediaDetailSheet
+          selectedItem={selectedItem}
+          disableDelete={effectiveDisableDelete}
+          onClose={() => setSelectedItem(null)}
+          onItemUpdated={(itemId, updates) => {
             setData((prev) =>
-              prev.map((i) =>
-                i.id === item.id || i.tmdbId === item.tmdbId
-                  ? {
-                      ...i,
-                      subRows: i.subRows?.filter((sub) => sub.id !== item.id),
-                    }
-                  : i
-              )
+              prev.map((i) => (i.id === itemId ? { ...i, ...updates } : i))
             )
-          } else {
-            setData((prev) => prev.filter((i) => i.id !== item.id))
-          }
-          setSelectedItem(null)
-        }}
-        deleteCandidate={deleteCandidate}
-        onDeleteCandidateChange={setDeleteCandidate}
-      />
+            setSelectedItem((prev) =>
+              prev && prev.id === itemId ? { ...prev, ...updates } : prev
+            )
+          }}
+          onItemDeleted={({ item, target, episodeFileId }) => {
+            if (target === "single_episode" && episodeFileId) {
+              setData((prev) =>
+                prev.map((i) =>
+                  i.id === item.id || i.tmdbId === item.tmdbId
+                    ? {
+                        ...i,
+                        subRows: i.subRows?.filter((sub) => sub.id !== item.id),
+                      }
+                    : i
+                )
+              )
+            } else {
+              setData((prev) => prev.filter((i) => i.id !== item.id))
+            }
+            setSelectedItem(null)
+          }}
+          deleteCandidate={deleteCandidate}
+          onDeleteCandidateChange={setDeleteCandidate}
+        />
+      )}
     </div>
   )
 }
