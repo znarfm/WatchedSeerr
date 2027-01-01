@@ -819,16 +819,29 @@ export function WatchMatrix({
                 padding="search-kbd"
               />
               <IconSearch className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground" />
-              <div className="pointer-events-none absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-0.5">
-                {search ? (
+              {search ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-2xs"
+                  onClick={() => {
+                    setSearch("")
+                    setPageIndex(0)
+                    desktopSearchInputRef.current?.focus()
+                  }}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-1.5 -translate-y-1/2"
+                >
                   <IconX className="size-3.5" />
-                ) : (
+                </Button>
+              ) : (
+                <div className="pointer-events-none absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-0.5">
                   <KbdGroup>
                     <Kbd size="xs">Ctrl</Kbd>
                     <Kbd size="xs">K</Kbd>
                   </KbdGroup>
-                )}
-              </div>
+                </div>
+              )}
             </div>
 
             {/* Media Type Tabs */}

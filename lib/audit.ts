@@ -1,6 +1,6 @@
 import { JellyfinClient } from "./clients/jellyfin"
 import { SeerrClient } from "./clients/seerr"
-import { getWhitelistedIds } from "./whitelist"
+import { getWhitelistedIds, getWhitelistedMediaKeys } from "./whitelist"
 import { calculateDaysAgo } from "./utils"
 import type {
   AuditMediaItem,
@@ -386,11 +386,14 @@ async function runAuditMedia(options: AuditOptions): Promise<AuditReport> {
     seriesEpisodeStats.set(ep.SeriesId, current)
   }
 
-  // 2. Index Jellyfin library items by exact TMDB ID string
+  // 2. Index Jellyfin library items by exact TMDB ID string (keep first match deterministically)
   const jfByTmdb = new Map<string, JellyfinItem>()
   for (const item of allLibraryItems) {
     if (item.ProviderIds?.Tmdb) {
-      jfByTmdb.set(String(item.ProviderIds.Tmdb), item)
+      const key = String(item.ProviderIds.Tmdb)
+      if (!jfByTmdb.has(key)) {
+        jfByTmdb.set(key, item)
+      }
     }
   }
 
@@ -503,8 +506,10 @@ async function runAuditMedia(options: AuditOptions): Promise<AuditReport> {
   }
 
   const whitelistedIds = getWhitelistedIds()
+  const whitelistedMediaKeys = getWhitelistedMediaKeys()
   const auditItems: AuditMediaItem[] = []
   const seenTvTmdbIds = new Set<number>()
+  const seenMovieTmdbIds = new Set<number>()
   const matchedJfItemIds = new Set<string>()
 
   function resolveAuditItem(params: {
@@ -611,12 +616,12 @@ async function runAuditMedia(options: AuditOptions): Promise<AuditReport> {
             ...rawUserItem,
             RunTimeTicks: rawUserItem.RunTimeTicks ?? jellyfinItem.RunTimeTicks,
           }
-        : jellyfinItem
+        : undefined
 
       const { status, progressPercent, episodesWatched, totalEpisodes } =
         mapUserWatchStatus(userItem)
 
-      const rawLastPlayed = userItem.UserData?.LastPlayedDate
+      const rawLastPlayed = userItem?.UserData?.LastPlayedDate
       const lastPlayed = status === "unplayed" ? undefined : rawLastPlayed
       if (lastPlayed) {
         const lastPlayedMs = Date.parse(lastPlayed)
@@ -639,7 +644,7 @@ async function runAuditMedia(options: AuditOptions): Promise<AuditReport> {
         progressPercent,
         lastPlayedDate: lastPlayed,
         playCount:
-          status === "unplayed" ? 0 : userItem.UserData?.PlayCount || 0,
+          status === "unplayed" ? 0 : userItem?.UserData?.PlayCount || 0,
         episodesWatched,
         totalEpisodes,
       }
@@ -679,6 +684,9 @@ async function runAuditMedia(options: AuditOptions): Promise<AuditReport> {
         } else if (daysAgo !== null && daysAgo >= ghostThreshold) {
           conflictStatus = "ghost"
           conflictReason = `Never watched by household (${daysAgo} days since added)`
+        } else {
+          conflictStatus = "new"
+          conflictReason = "Added date unknown — awaiting first watch"
         }
       }
     } else if (requesterState.status === "unplayed") {
@@ -700,7 +708,9 @@ async function runAuditMedia(options: AuditOptions): Promise<AuditReport> {
       }
     }
 
-    const whitelisted = whitelistedIds.has(itemIdentifier)
+    const whitelisted =
+      whitelistedIds.has(itemIdentifier) ||
+      (tmdbId > 0 && whitelistedMediaKeys.has(`${mediaType}:${tmdbId}`))
 
     let finalAvatarUrl = requesterAvatarUrl
     if (!finalAvatarUrl && matchedJellyfinUser) {
@@ -750,10 +760,13 @@ async function runAuditMedia(options: AuditOptions): Promise<AuditReport> {
     const tmdbId = media.tmdbId
     const mediaType = media.mediaType || "movie"
 
-    // Deduplicate TV series requests to a single parent row
+    // Deduplicate requests by mediaType + tmdbId
     if (mediaType === "tv") {
       if (seenTvTmdbIds.has(tmdbId)) continue
       seenTvTmdbIds.add(tmdbId)
+    } else if (mediaType === "movie") {
+      if (seenMovieTmdbIds.has(tmdbId)) continue
+      seenMovieTmdbIds.add(tmdbId)
     }
 
     const requestedAt = req.createdAt

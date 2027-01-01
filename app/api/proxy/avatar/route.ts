@@ -1,3 +1,4 @@
+import { lookup } from "node:dns/promises"
 import {
   createProxyImageCache,
   isPrivateOrInternalHost,
@@ -36,7 +37,7 @@ export async function GET(request: Request) {
     lastFetchRef = globalThis.fetch
   }
 
-  const cacheKey = `${globalThis.fetch === lastFetchRef ? "cached" : "fresh"}:${parsedUrl.pathname}${parsedUrl.search}`
+  const cacheKey = `${parsedUrl.pathname}${parsedUrl.search}`
   const cached = cache.get(cacheKey)
   if (cached) {
     if (cached.status === 200 && cached.body) {
@@ -146,8 +147,21 @@ export async function GET(request: Request) {
 
     const isSeerrOrigin =
       seerrOrigin !== null && parsedTarget.origin === seerrOrigin
-    if (!isSeerrOrigin && isPrivateOrInternalHost(parsedTarget.hostname)) {
-      return Response.json({ error: "Forbidden avatar URL" }, { status: 403 })
+    if (!isSeerrOrigin) {
+      if (isPrivateOrInternalHost(parsedTarget.hostname)) {
+        return Response.json({ error: "Forbidden avatar URL" }, { status: 403 })
+      }
+      try {
+        const resolved = await lookup(parsedTarget.hostname, { all: true })
+        if (resolved.some((addr) => isPrivateOrInternalHost(addr.address))) {
+          return Response.json(
+            { error: "Forbidden avatar URL" },
+            { status: 403 }
+          )
+        }
+      } catch {
+        // Unresolvable host will fail fetch below without leaking data
+      }
     }
 
     const seerrKey = process.env.SEERR_API_KEY || ""

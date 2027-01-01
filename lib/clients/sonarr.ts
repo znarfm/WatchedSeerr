@@ -33,10 +33,10 @@ export interface SonarrEpisode {
 export class SonarrClient {
   private baseUrl: string
   private apiKey: string
-  private static seriesCache: {
-    data: SonarrSeries[]
-    expiresAt: number
-  } | null = null
+  private static seriesCache = new Map<
+    string,
+    { data: SonarrSeries[]; expiresAt: number }
+  >()
 
   constructor(
     baseUrl = process.env.SONARR_URL || "",
@@ -89,17 +89,18 @@ export class SonarrClient {
   }
 
   async getAllSeries(forceFresh = false): Promise<SonarrSeries[]> {
+    const cacheKey = `${this.baseUrl}|${this.apiKey}`
     const now = Date.now()
-    if (
-      !forceFresh &&
-      SonarrClient.seriesCache &&
-      SonarrClient.seriesCache.expiresAt > now
-    ) {
-      return SonarrClient.seriesCache.data
+    const cached = SonarrClient.seriesCache.get(cacheKey)
+    if (!forceFresh && cached && cached.expiresAt > now) {
+      return cached.data
     }
 
     const series = await this.request<SonarrSeries[]>("/api/v3/series")
-    SonarrClient.seriesCache = { data: series, expiresAt: now + 60_000 } // 60s TTL cache
+    SonarrClient.seriesCache.set(cacheKey, {
+      data: series,
+      expiresAt: now + 60_000,
+    }) // 60s TTL cache
     return series
   }
 

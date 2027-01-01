@@ -16,17 +16,15 @@ const cache = createProxyImageCache({
 export async function GET(request: Request) {
   const parsedUrl = new URL(request.url)
   const { searchParams } = parsedUrl
-  const tmdbId = searchParams.get("tmdbId")
   const jellyfinItemId = searchParams.get("jellyfinItemId")
   const posterPath = searchParams.get("posterPath")
   const w = Math.min(800, Math.max(64, Number(searchParams.get("w")) || 240))
   const tag = searchParams.get("tag")
 
-  if (!jellyfinItemId && !posterPath && !tmdbId) {
+  if (!jellyfinItemId && !posterPath) {
     return Response.json(
       {
-        error:
-          "Missing required parameter: jellyfinItemId, posterPath, or tmdbId",
+        error: "Missing required parameter: jellyfinItemId or posterPath",
       },
       { status: 400 }
     )
@@ -45,7 +43,7 @@ export async function GET(request: Request) {
     lastFetchRef = globalThis.fetch
   }
 
-  const cacheKey = `${globalThis.fetch === lastFetchRef ? "cached" : "fresh"}:${parsedUrl.pathname}${parsedUrl.search}`
+  const cacheKey = `${parsedUrl.pathname}${parsedUrl.search}`
   const cached = cache.get(cacheKey)
   if (cached) {
     if (cached.status === 200 && cached.body) {

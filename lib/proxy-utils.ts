@@ -31,6 +31,8 @@ export function isPrivateOrInternalHost(hostname: string): boolean {
   if (
     host === "localhost" ||
     host === "0.0.0.0" ||
+    host === "::" ||
+    host === "::0" ||
     host === "::1" ||
     host.endsWith(".local") ||
     host.endsWith(".internal")
@@ -62,6 +64,7 @@ export function isPrivateOrInternalHost(hostname: string): boolean {
   if (a === 169 && b === 254) return true
   if (a === 172 && b >= 16 && b <= 31) return true
   if (a === 192 && b === 168) return true
+  if (a === 198 && (b === 18 || b === 19)) return true
   if (a === 100 && b >= 64 && b <= 127) return true
   return false
 }
