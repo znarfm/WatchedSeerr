@@ -248,9 +248,6 @@ export function buildPosterProxyUrl(
   if (item.posterPath) {
     return `/api/proxy/poster?posterPath=${encodeURIComponent(item.posterPath)}`
   }
-  if (item.tmdbId) {
-    return `/api/proxy/poster?tmdbId=${item.tmdbId}&mediaType=${item.mediaType}`
-  }
   return null
 }
 

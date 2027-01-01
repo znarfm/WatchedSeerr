@@ -548,9 +548,14 @@ export const columns: ColumnDef<AuditTableFeatures, AuditMediaItem>[] = [
       const sonarrEpisodeFileId = item.episodes?.[0]?.sonarrEpisodeFileId
 
       const isProtected = !isSubRow && item.isWhitelisted
-      const isDeleteBlocked = isEmptySeries(item) || isProtected
+      const isUnmappedEpisode = isSubRow && !sonarrEpisodeFileId
+      const isDeleteBlocked = isUnmappedEpisode
+        ? true
+        : isEmptySeries(item) || isProtected
       const deleteLabel = isSubRow
-        ? "Delete episode file"
+        ? isUnmappedEpisode
+          ? "Episode file not mapped in Sonarr"
+          : "Delete episode file"
         : isProtected
           ? "Whitelisted — remove whitelist to purge"
           : isEmptySeries(item)

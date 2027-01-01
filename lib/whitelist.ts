@@ -19,6 +19,18 @@ export function getWhitelistedIds(): Set<string> {
   }
 }
 
+export function getWhitelistedMediaKeys(): Set<string> {
+  try {
+    const rows = db
+      .select({ tmdbId: whitelist.tmdbId, mediaType: whitelist.mediaType })
+      .from(whitelist)
+      .all()
+    return new Set(rows.map((r) => `${r.mediaType}:${r.tmdbId}`))
+  } catch {
+    return new Set()
+  }
+}
+
 export function isItemWhitelisted(id: string): boolean {
   try {
     const row = db.select().from(whitelist).where(eq(whitelist.id, id)).get()

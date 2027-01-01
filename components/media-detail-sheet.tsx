@@ -565,6 +565,10 @@ export function MediaDetailSheet({
     deleteCandidate !== undefined ? deleteCandidate : internalCandidate
 
   const fetchedEpisodesForIdRef = React.useRef<string | null>(null)
+  const onItemUpdatedRef = React.useRef(onItemUpdated)
+  React.useEffect(() => {
+    onItemUpdatedRef.current = onItemUpdated
+  }, [onItemUpdated])
 
   React.useEffect(() => {
     if (
@@ -612,7 +616,7 @@ export function MediaDetailSheet({
         })),
       }
 
-      onItemUpdated?.(selectedItem.id, updates)
+      onItemUpdatedRef.current?.(selectedItem.id, updates)
     }).catch((err: unknown) => {
       if (controller.signal.aborted) return
       try {
@@ -633,7 +637,7 @@ export function MediaDetailSheet({
         fetchedEpisodesForIdRef.current = null
       }
     }
-  }, [selectedItem, onItemUpdated])
+  }, [selectedItem])
 
   const setCandidate = (c: DeleteTarget | null) => {
     if (c) {

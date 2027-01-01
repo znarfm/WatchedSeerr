@@ -613,6 +613,23 @@ export function DataTable({
   const currentWhitelistFilter =
     (table.getColumn("whitelisted")?.getFilterValue() as string) || "all"
 
+  const handleSearchChange = (value: string) => {
+    setGlobalFilter(value)
+    setPagination((prev) =>
+      prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }
+    )
+  }
+
+  const handleColumnFilterChange = (
+    columnId: string,
+    value: string | undefined
+  ) => {
+    table.getColumn(columnId)?.setFilterValue(value)
+    setPagination((prev) =>
+      prev.pageIndex === 0 ? prev : { ...prev, pageIndex: 0 }
+    )
+  }
+
   const handleCardClick = (card: StatusFilterOption | "all") => {
     const nextFilter = resolveStatusCardClick(currentStatusFilter, card)
     if (nextFilter === "empty" && currentTypeFilter === "movie") {
@@ -889,10 +906,10 @@ export function DataTable({
                 placeholder="Search"
                 aria-label="Search media"
                 value={globalFilter ?? ""}
-                onChange={(e) => setGlobalFilter(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Escape") {
-                    setGlobalFilter("")
+                    handleSearchChange("")
                   }
                 }}
                 surface="background"
@@ -905,7 +922,7 @@ export function DataTable({
                   variant="ghost"
                   size="icon-2xs"
                   onClick={() => {
-                    setGlobalFilter("")
+                    handleSearchChange("")
                     mobileSearchInputRef.current?.focus()
                   }}
                   aria-label="Clear search"
@@ -942,9 +959,10 @@ export function DataTable({
                 if (val === "movie" && currentStatusFilter === "empty") {
                   setCurrentStatusFilter("all")
                 }
-                table
-                  .getColumn("mediaType")
-                  ?.setFilterValue(val === "all" ? undefined : val)
+                handleColumnFilterChange(
+                  "mediaType",
+                  val === "all" ? undefined : val
+                )
               }}
             >
               <TabsList>
@@ -996,11 +1014,10 @@ export function DataTable({
                       <Select
                         value={currentRequesterFilter}
                         onValueChange={(val) => {
-                          table
-                            .getColumn("requester")
-                            ?.setFilterValue(
-                              !val || val === "all" ? undefined : val
-                            )
+                          handleColumnFilterChange(
+                            "requester",
+                            !val || val === "all" ? undefined : val
+                          )
                         }}
                       >
                         <SelectTrigger
@@ -1048,11 +1065,10 @@ export function DataTable({
                       <Select
                         value={currentWatchStateFilter}
                         onValueChange={(val) => {
-                          table
-                            .getColumn("progress")
-                            ?.setFilterValue(
-                              !val || val === "all" ? undefined : val
-                            )
+                          handleColumnFilterChange(
+                            "progress",
+                            !val || val === "all" ? undefined : val
+                          )
                         }}
                       >
                         <SelectTrigger
@@ -1097,11 +1113,10 @@ export function DataTable({
                       <Select
                         value={currentWhitelistFilter}
                         onValueChange={(val) => {
-                          table
-                            .getColumn("whitelisted")
-                            ?.setFilterValue(
-                              !val || val === "all" ? undefined : val
-                            )
+                          handleColumnFilterChange(
+                            "whitelisted",
+                            !val || val === "all" ? undefined : val
+                          )
                         }}
                       >
                         <SelectTrigger
@@ -1256,26 +1271,38 @@ export function DataTable({
                 placeholder="Search"
                 aria-label="Search media"
                 value={globalFilter ?? ""}
-                onChange={(e) => setGlobalFilter(e.target.value)}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 onKeyDown={(e) => {
                   if (e.key === "Escape") {
-                    setGlobalFilter("")
+                    handleSearchChange("")
                   }
                 }}
                 surface="background"
                 padding="search-kbd"
               />
               <IconSearch className="pointer-events-none absolute top-2 left-2.5 size-4 text-muted-foreground" />
-              <div className="pointer-events-none absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-0.5">
-                {globalFilter ? (
+              {globalFilter ? (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-2xs"
+                  onClick={() => {
+                    handleSearchChange("")
+                    desktopSearchInputRef.current?.focus()
+                  }}
+                  aria-label="Clear search"
+                  className="absolute top-1/2 right-1.5 -translate-y-1/2"
+                >
                   <IconX className="size-3.5" />
-                ) : (
+                </Button>
+              ) : (
+                <div className="pointer-events-none absolute top-1/2 right-2 flex -translate-y-1/2 items-center gap-0.5">
                   <KbdGroup>
                     <Kbd size="xs">Ctrl</Kbd>
                     <Kbd size="xs">K</Kbd>
                   </KbdGroup>
-                )}
-              </div>
+                </div>
+              )}
             </div>
 
             <Tabs
@@ -1284,9 +1311,10 @@ export function DataTable({
                 if (val === "movie" && currentStatusFilter === "empty") {
                   setCurrentStatusFilter("all")
                 }
-                table
-                  .getColumn("mediaType")
-                  ?.setFilterValue(val === "all" ? undefined : val)
+                handleColumnFilterChange(
+                  "mediaType",
+                  val === "all" ? undefined : val
+                )
               }}
             >
               <TabsList>
@@ -1308,9 +1336,10 @@ export function DataTable({
               <Select
                 value={currentRequesterFilter}
                 onValueChange={(val) => {
-                  table
-                    .getColumn("requester")
-                    ?.setFilterValue(!val || val === "all" ? undefined : val)
+                  handleColumnFilterChange(
+                    "requester",
+                    !val || val === "all" ? undefined : val
+                  )
                 }}
               >
                 <SelectTrigger
@@ -1348,9 +1377,10 @@ export function DataTable({
               <Select
                 value={currentWatchStateFilter}
                 onValueChange={(val) => {
-                  table
-                    .getColumn("progress")
-                    ?.setFilterValue(!val || val === "all" ? undefined : val)
+                  handleColumnFilterChange(
+                    "progress",
+                    !val || val === "all" ? undefined : val
+                  )
                 }}
               >
                 <SelectTrigger
@@ -1385,9 +1415,10 @@ export function DataTable({
               <Select
                 value={currentWhitelistFilter}
                 onValueChange={(val) => {
-                  table
-                    .getColumn("whitelisted")
-                    ?.setFilterValue(!val || val === "all" ? undefined : val)
+                  handleColumnFilterChange(
+                    "whitelisted",
+                    !val || val === "all" ? undefined : val
+                  )
                 }}
               >
                 <SelectTrigger
@@ -1972,19 +2003,34 @@ export function DataTable({
           onItemDeleted={({ item, target, episodeFileId }) => {
             if (target === "single_episode" && episodeFileId) {
               setData((prev) =>
-                prev.map((i) =>
-                  i.id === item.id || i.tmdbId === item.tmdbId
-                    ? {
-                        ...i,
-                        subRows: i.subRows?.filter((sub) => sub.id !== item.id),
-                      }
-                    : i
-                )
+                prev.map((i) => {
+                  if (i.mediaType !== "tv" || i.tmdbId !== item.tmdbId) {
+                    return i
+                  }
+                  const nextSubRows = i.subRows?.filter(
+                    (sub) => sub.id !== item.id
+                  )
+                  const nextEpisodes = i.episodes?.filter(
+                    (ep) => ep.id !== item.id
+                  )
+                  const nextSize =
+                    typeof i.sizeBytes === "number" && item.sizeBytes
+                      ? Math.max(0, i.sizeBytes - item.sizeBytes)
+                      : i.sizeBytes
+                  return {
+                    ...i,
+                    subRows: nextSubRows,
+                    episodes: nextEpisodes,
+                    sizeBytes: nextSize,
+                  }
+                })
               )
             } else {
               setData((prev) => prev.filter((i) => i.id !== item.id))
             }
-            setSelectedItem(null)
+            setSelectedItem((prev) =>
+              prev && prev.id === item.id ? null : prev
+            )
           }}
           deleteCandidate={deleteCandidate}
           onDeleteCandidateChange={setDeleteCandidate}
